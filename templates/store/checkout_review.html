@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<section class="section-pagetop atlas-store-hero">
+  <div class="container">
+    <h2 class="title-page">Review Your Order and Make Payment</h2>
+    <p class="text-white-50 mb-0">
+      {{ quantity }} item{{ quantity|pluralize }} · ${{ grand_total }} total
+    </p>
+  </div>
+</section>
+
+<section class="section-content padding-y atlas-store-page atlas-cart-page atlas-checkout-page atlas-review-page">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-8 mb-4 mb-lg-0">
+        <div class="card atlas-cart-card mb-3">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h5 class="atlas-cart-summary-title mb-0">Billing Address</h5>
+              <a href="{% url 'carts:checkout' %}">Edit</a>
+            </div>
+            <p class="mb-1"><strong>{{ billing.first_name }} {{ billing.last_name }}</strong></p>
+            <p class="mb-1">{{ billing.address_line_1 }}</p>
+            {% if billing.address_line_2 %}
+            <p class="mb-1">{{ billing.address_line_2 }}</p>
+            {% endif %}
+            <p class="mb-1">{{ billing.city }}, {{ billing.state }}</p>
+            <p class="mb-1">{{ billing.country }}</p>
+            <p class="mb-1">{{ billing.email }}</p>
+            <p class="mb-1">{{ billing.phone }}</p>
+            {% if billing.order_note %}
+            <p class="mb-0"><strong>Order Note:</strong> {{ billing.order_note }}</p>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="card atlas-cart-card mb-3">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h5 class="atlas-cart-summary-title mb-0">Payment Method</h5>
+              <a href="{% url 'carts:checkout' %}">Edit</a>
+            </div>
+            <p class="mb-0">{{ payment_method_label }}</p>
+          </div>
+        </div>
+
+        <div class="card atlas-cart-card">
+          <div class="card-body pb-0">
+            <h5 class="atlas-cart-summary-title">Review Products</h5>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-borderless table-shopping-cart mb-0">
+              <thead class="text-muted">
+                <tr class="small text-uppercase">
+                  <th scope="col">Product</th>
+                  <th scope="col">Quantity</th>
+                  <th scope="col" class="text-right">Price</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in cart_items %}
+                <tr>
+                  <td data-label="Product">
+                    <figure class="itemside align-items-center mb-0">
+                      <div class="aside">
+                        <a href="{% url 'store:product_detail' item.product.slug %}">
+                          {% if item.product.images %}
+                          <img src="{{ item.product.images.url }}" class="img-sm" alt="{{ item.product.product_name }}">
+                          {% else %}
+                          <span class="img-sm d-inline-flex align-items-center justify-content-center atlas-product-no-image">
+                            <i class="fas fa-image" aria-hidden="true"></i>
+                          </span>
+                          {% endif %}
+                        </a>
+                      </div>
+                      <figcaption class="info">
+                        <a href="{% url 'store:product_detail' item.product.slug %}" class="title text-dark">
+                          {{ item.product.product_name }}
+                        </a>
+                        <p class="text-muted small mb-0">
+                          {% if item.display_color %}
+                          Color: {{ item.display_color }}
+                          {% endif %}
+                          {% if item.display_size %}
+                          <br>Size: {{ item.display_size }}
+                          {% endif %}
+                        </p>
+                      </figcaption>
+                    </figure>
+                  </td>
+                  <td data-label="Quantity">{{ item.quantity }}</td>
+                  <td data-label="Price" class="text-right">
+                    <div class="price-wrap">
+                      <var class="price">${{ item.sub_total }}</var>
+                      <small class="text-muted d-block">${{ item.product.price }} each</small>
+                    </div>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <aside class="col-lg-4">
+        <div class="card atlas-cart-summary">
+          <div class="card-body">
+            <dl class="dlist-align">
+              <dt>Total price:</dt>
+              <dd class="text-right">${{ total }}</dd>
+            </dl>
+            <dl class="dlist-align">
+              <dt>Tax:</dt>
+              <dd class="text-right">${{ tax }}</dd>
+            </dl>
+            <dl class="dlist-align">
+              <dt>Grand Total:</dt>
+              <dd class="text-right text-dark"><strong>${{ grand_total }}</strong></dd>
+            </dl>
+            <p class="text-center mb-3 text-muted">
+              <i class="fab fa-lg fa-cc-visa"></i>
+              <i class="fab fa-lg fa-cc-mastercard"></i>
+              <i class="fab fa-lg fa-cc-amex"></i>
+              <i class="fab fa-lg fa-cc-stripe"></i>
+            </p>
+            <form method="post">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-atlas-primary btn-block">Make Payment</button>
+            </form>
+            <a href="{% url 'carts:checkout' %}" class="btn btn-outline-secondary btn-block">Back to checkout</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

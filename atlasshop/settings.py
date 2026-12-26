@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     'accounts.apps.AccountsConfig',
     'store',
     'carts',
+    'orders.apps.OrdersConfig',
 ]
 
 MIDDLEWARE = [
@@ -178,7 +179,7 @@ JAZZMIN_SETTINGS = {
     ],
     'show_sidebar': True,
     'navigation_expanded': True,
-    'order_with_respect_to': ['category', 'store', 'carts', 'accounts'],
+    'order_with_respect_to': ['category', 'store', 'carts', 'orders', 'accounts'],
     'icons': {
         'accounts': 'fas fa-users-cog',
         'accounts.Account': 'fas fa-user',
@@ -190,6 +191,10 @@ JAZZMIN_SETTINGS = {
         'carts': 'fas fa-shopping-cart',
         'carts.Cart': 'fas fa-shopping-cart',
         'carts.CartItem': 'fas fa-cart-plus',
+        'orders': 'fas fa-receipt',
+        'orders.Order': 'fas fa-file-invoice',
+        'orders.OrderProduct': 'fas fa-box-open',
+        'orders.Payment': 'fas fa-credit-card',
     },
     'default_icon_parents': 'fas fa-chevron-circle-right',
     'default_icon_children': 'far fa-circle',
@@ -244,3 +249,6 @@ else:
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', _email_host_user or 'AtlasShop <noreply@localhost>')
 ACCOUNT_ACTIVATION_TIMEOUT = 60 * 60 * 24 * 3
 PASSWORD_RESET_TIMEOUT = 60 * 60 * 24
+
+STRIPE_SECRET_KEY = os.environ.get('STRIPE_SECRET_KEY', '')
+STRIPE_WEBHOOK_SECRET = os.environ.get('STRIPE_WEBHOOK_SECRET', '')

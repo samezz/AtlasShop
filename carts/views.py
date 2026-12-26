@@ -1,24 +1,23 @@
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_POST
+from stripe import StripeError
+
+from orders.payments import (
+    create_order_from_checkout,
+    create_stripe_checkout_session,
+    fulfill_order,
+)
+from store.inventory import InsufficientStock, stock_errors
 from store.models import Product
+
 from .models import Cart, CartItem
-
-# _cart_id: This function is used to get the cart id from the session
-def _cart_id(request):
-    cart_id = request.session.session_key
-    # If the cart id is not found, create a new session
-    if not cart_id:
-        request.session.create()
-        cart_id = request.session.session_key
-    # Return the cart id
-    return cart_id
-
-# _get_or_create_cart: This function is used to get the cart object from the database
-# If the cart object is not found, create a new cart object
-def _get_or_create_cart(request):
-    cart, _created = Cart.objects.get_or_create(cart_id=_cart_id(request))
-    return cart
+from .services import get_cart, get_or_create_cart
 
 # _cart_items: This function is used to get the cart items from the database
 # It filters the cart items by the cart object, the is_active field, and the product is_available field
@@ -44,9 +43,9 @@ def cart(request):
     grand_total = 0
 
     try:
-        # Session key is used to store the cart items in the session
-        cart_obj = Cart.objects.get(cart_id=_cart_id(request))
-        # Get the cart items from the database
+        cart_obj = get_cart(request)
+        if cart_obj is None:
+            raise Cart.DoesNotExist
         cart_items = list(_cart_items(cart_obj))
         # Calculate the total and the quantity of the cart items
         for item in cart_items:
@@ -58,10 +57,7 @@ def cart(request):
         # If the cart object is not found, pass
         pass
 
-    # Calculate the tax of the cart items with 2% tax
-    tax = (2 * total) / 100
-    # Calculate the grand total of the cart items
-    grand_total = total + tax
+    total, quantity, tax, grand_total = _cart_totals(cart_items)
 
     # Return the cart page with the cart items, the total, the quantity, and the grand total
     return render(
@@ -104,7 +100,7 @@ def add_cart(request, product_id):
     color = _chosen_option(request.POST.get('color'), product.color_list)
     size = _chosen_option(request.POST.get('size'), product.size_list)
 
-    cart_obj = _get_or_create_cart(request)
+    cart_obj = get_or_create_cart(request)
     # Get the cart item from the database
     cart_item = CartItem.objects.filter(
         product=product,
@@ -152,7 +148,9 @@ def add_cart(request, product_id):
 
 @require_POST
 def increase_cart(request, item_id):
-    cart_obj = get_object_or_404(Cart, cart_id=_cart_id(request))
+    cart_obj = get_cart(request)
+    if cart_obj is None:
+        return redirect('carts:cart')
     cart_item = get_object_or_404(CartItem, id=item_id, cart=cart_obj, is_active=True)
     product = cart_item.product
 
@@ -169,8 +167,9 @@ def increase_cart(request, item_id):
 @require_POST
 def remove_cart(request, item_id):
     # Get the cart object from the database
-    cart_obj = get_object_or_404(Cart, cart_id=_cart_id(request))
-    # Get the cart item from the database
+    cart_obj = get_cart(request)
+    if cart_obj is None:
+        return redirect('carts:cart')
     cart_item = get_object_or_404(CartItem, id=item_id, cart=cart_obj)
 
     if cart_item.quantity > 1:
@@ -189,8 +188,9 @@ def remove_cart(request, item_id):
 @require_POST
 def remove_cart_item(request, item_id):
     # Get the cart object from the database
-    cart_obj = get_object_or_404(Cart, cart_id=_cart_id(request))
-    # Get the cart item from the database
+    cart_obj = get_cart(request)
+    if cart_obj is None:
+        return redirect('carts:cart')
     cart_item = get_object_or_404(CartItem, id=item_id, cart=cart_obj)
     product_name = cart_item.product.product_name
     # Delete the cart item
@@ -199,3 +199,207 @@ def remove_cart_item(request, item_id):
     messages.success(request, f'{product_name} removed from your cart.')
     # Return a success message and redirect to the cart page
     return redirect('carts:cart')
+
+def _cart_totals(cart_items):
+    total = 0
+    quantity = 0
+    for item in cart_items:
+        total += item.sub_total()
+        quantity += item.quantity
+    tax = (2 * total) / 100
+    grand_total = total + tax
+    return total, quantity, tax, grand_total
+
+
+def _checkout_cart_items(request):
+    cart_obj = get_cart(request)
+    if cart_obj is None:
+        return []
+    return list(_cart_items(cart_obj))
+
+
+CHECKOUT_BILLING_SESSION_KEY = 'checkout_billing'
+
+
+def _default_billing(request):
+    user = request.user
+    return {
+        'first_name': (user.first_name or '').strip(),
+        'last_name': (user.last_name or '').strip(),
+        'email': (user.email or '').strip(),
+        'phone': (user.phone_number or '').strip(),
+        'address_line_1': '',
+        'address_line_2': '',
+        'country': '',
+        'state': '',
+        'city': '',
+        'order_note': '',
+        'payment_method': 'cash_on_delivery',
+    }
+
+
+def _billing_from_mapping(source, fallback=None):
+    fallback = fallback or {}
+    payment_method = source.get('payment_method') or fallback.get('payment_method') or 'cash_on_delivery'
+    if payment_method not in {'cash_on_delivery', 'stripe'}:
+        payment_method = 'cash_on_delivery'
+    billing = {}
+    for field in (
+        'first_name',
+        'last_name',
+        'email',
+        'phone',
+        'address_line_1',
+        'address_line_2',
+        'country',
+        'state',
+        'city',
+        'order_note',
+    ):
+        billing[field] = (source.get(field) or fallback.get(field) or '').strip()
+    billing['payment_method'] = payment_method
+    return billing
+
+
+def _saved_billing(request):
+    saved = request.session.get(CHECKOUT_BILLING_SESSION_KEY)
+    if isinstance(saved, dict):
+        return _billing_from_mapping(saved, _default_billing(request))
+    return None
+
+
+def _store_billing(request, billing):
+    request.session[CHECKOUT_BILLING_SESSION_KEY] = billing
+    request.session.modified = True
+
+
+def _clear_billing(request):
+    request.session.pop(CHECKOUT_BILLING_SESSION_KEY, None)
+
+
+def _payment_method_label(payment_method):
+    if payment_method == 'stripe':
+        return 'Stripe'
+    return 'Cash on Delivery'
+
+
+def _billing_errors(billing):
+    errors = []
+    required_fields = (
+        ('first_name', 'First name is required.'),
+        ('last_name', 'Last name is required.'),
+        ('email', 'Email is required.'),
+        ('phone', 'Phone is required.'),
+        ('address_line_1', 'Address is required.'),
+        ('country', 'Country is required.'),
+        ('state', 'State is required.'),
+        ('city', 'City is required.'),
+    )
+    for field, message in required_fields:
+        if not billing[field]:
+            errors.append(message)
+    if billing['email']:
+        try:
+            validate_email(billing['email'])
+        except ValidationError:
+            errors.append('Please enter a valid email address.')
+    return errors
+
+
+def _checkout_context(cart_items, billing, form_errors=None):
+    total, quantity, tax, grand_total = _cart_totals(cart_items)
+    return {
+        'cart_items': cart_items,
+        'total': total,
+        'quantity': quantity,
+        'tax': tax,
+        'grand_total': grand_total,
+        'billing': billing,
+        'form_errors': form_errors or [],
+        'payment_method_label': _payment_method_label(billing['payment_method']),
+    }
+
+
+def _place_order(request, billing, cart_items, tax, grand_total):
+    if billing['payment_method'] == 'stripe':
+        order = create_order_from_checkout(request, billing, cart_items, tax, grand_total)
+        try:
+            session = create_stripe_checkout_session(
+                request,
+                order,
+                cart_items,
+                tax,
+            )
+        except StripeError:
+            messages.error(request, 'Stripe checkout could not be started. Please try again.')
+            return redirect('carts:checkout_review')
+        return redirect(session.url)
+
+    try:
+        with transaction.atomic():
+            order = create_order_from_checkout(request, billing, cart_items, tax, grand_total)
+            fulfill_order(order, f'COD-{order.order_number}', 'cash_on_delivery', 'Pending')
+    except InsufficientStock as exc:
+        messages.error(request, str(exc))
+        return redirect('carts:cart')
+
+    _clear_billing(request)
+    return redirect(f"{reverse('orders:complete')}?order_number={order.order_number}")
+
+
+@login_required(login_url='accounts:login')
+def checkout(request):
+    cart_items = _checkout_cart_items(request)
+    if not cart_items:
+        messages.info(request, 'Your cart is empty.')
+        return redirect('carts:cart')
+
+    billing = _saved_billing(request) or _default_billing(request)
+    form_errors = []
+
+    if request.method == 'POST':
+        billing = _billing_from_mapping(request.POST, _default_billing(request))
+        form_errors = _billing_errors(billing)
+        if not form_errors:
+            form_errors = stock_errors(cart_items)
+        if not form_errors:
+            _store_billing(request, billing)
+            return redirect('carts:checkout_review')
+
+    return render(
+        request,
+        'store/checkout.html',
+        _checkout_context(cart_items, billing, form_errors),
+    )
+
+
+@login_required(login_url='accounts:login')
+def checkout_review(request):
+    cart_items = _checkout_cart_items(request)
+    if not cart_items:
+        messages.info(request, 'Your cart is empty.')
+        return redirect('carts:cart')
+
+    billing = _saved_billing(request)
+    if billing is None:
+        messages.info(request, 'Enter your billing details before reviewing the order.')
+        return redirect('carts:checkout')
+
+    form_errors = _billing_errors(billing)
+    if form_errors:
+        return redirect('carts:checkout')
+
+    if request.method == 'POST':
+        stock_issues = stock_errors(cart_items)
+        if stock_issues:
+            for error in stock_issues:
+                messages.error(request, error)
+            return redirect('carts:cart')
+        _, _, tax, grand_total = _cart_totals(cart_items)
+        return _place_order(request, billing, cart_items, tax, grand_total)
+
+    return render(
+        request,
+        'store/checkout_review.html',
+        _checkout_context(cart_items, billing),
+    )

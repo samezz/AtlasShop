@@ -1,0 +1,67 @@
+{% extends 'accounts/dashboard_base.html' %}
+{% block dashboard_content %}
+<article class="card atlas-dashboard-card mb-3">
+  <header class="card-header">
+    <strong>Return and refunds</strong>
+  </header>
+  <div class="card-body">
+    {% if return_requests %}
+    <div class="table-responsive">
+      <table class="table atlas-dashboard-table mb-0">
+        <thead>
+          <tr>
+            <th>Order</th>
+            <th>Requested</th>
+            <th>Status</th>
+            <th>Reason</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in return_requests %}
+          <tr>
+            <td>
+              <a href="{% url 'accounts:order_detail' item.order.order_number %}">{{ item.order.order_number }}</a>
+            </td>
+            <td>{{ item.created_at|date:"M j, Y" }}</td>
+            <td>{{ item.status }}</td>
+            <td>{{ item.reason }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="mb-0 text-muted">You have no return requests yet.</p>
+    {% endif %}
+  </div>
+</article>
+
+<article class="card atlas-dashboard-card">
+  <header class="card-header">
+    <strong>Eligible orders</strong>
+  </header>
+  <div class="card-body">
+    {% if eligible_orders %}
+    {% for order in eligible_orders %}
+    <div class="atlas-dashboard-return {% if not forloop.last %}mb-4 pb-3 border-bottom{% endif %}">
+      <p class="mb-2">
+        <a href="{% url 'accounts:order_detail' order.order_number %}">Order {{ order.order_number }}</a>
+        · ${{ order.order_total }} · {{ order.created_at|date:"M j, Y" }}
+      </p>
+      <form method="post" action="{% url 'accounts:request_return' order.order_number %}">
+        {% csrf_token %}
+        <div class="form-group">
+          <label for="id_reason_{{ order.id }}">Reason</label>
+          <textarea class="form-control" id="id_reason_{{ order.id }}" name="reason" rows="2"
+            placeholder="Describe the issue with this order" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-atlas-primary btn-sm">Request return</button>
+      </form>
+    </div>
+    {% endfor %}
+    {% else %}
+    <p class="mb-0 text-muted">No orders are eligible for a return right now.</p>
+    {% endif %}
+  </div>
+</article>
+{% endblock %}

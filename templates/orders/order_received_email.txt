@@ -1,0 +1,19 @@
+{% autoescape off %}Hi {{ order.first_name }},
+
+Thanks for shopping with AtlasShop. We received your order #{{ order.order_number }}.
+
+Payment method: {{ order.payment.get_payment_method_display }}
+{% if order.status == order.STATUS_STOCK_ISSUE %}Your payment was received, but some items are no longer in stock. Your order is on hold for review.
+{% elif order.payment.payment_method == 'cash_on_delivery' %}Payment is due on delivery.
+{% else %}Your payment was received.
+{% endif %}
+Items:
+{% for item in order_items %}- {{ item.product_name }}{% if item.color %}, {{ item.color }}{% endif %}{% if item.size %}, size {{ item.size }}{% endif %} × {{ item.quantity }}: ${{ item.sub_total|floatformat:"2u" }}
+{% endfor %}
+Tax: ${{ order.tax|floatformat:"2u" }}
+Order total: ${{ order.order_total|floatformat:"2u" }} USD
+
+You can check the status under My order history in your AtlasShop account.
+
+AtlasShop
+{% endautoescape %}

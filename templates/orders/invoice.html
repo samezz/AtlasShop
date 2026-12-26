@@ -1,0 +1,108 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Invoice INV-{{ order.order_number }} | AtlasShop</title>
+  <link rel="stylesheet" href="{% static 'css/order-invoice.css' %}">
+</head>
+<body>
+  <main class="invoice">
+    <nav class="invoice-actions" aria-label="Invoice actions">
+      <a href="{% url 'accounts:order_detail' order.order_number %}">Back to order</a>
+      <button type="button" onclick="window.print()">Print / Save as PDF</button>
+    </nav>
+
+    <header class="invoice-header">
+      <div>
+        <p class="invoice-brand">AtlasShop</p>
+        <h1>Invoice</h1>
+      </div>
+      <dl>
+        <dt>Invoice number</dt>
+        <dd>INV-{{ order.order_number }}</dd>
+        <dt>Order date</dt>
+        <dd><time datetime="{{ order.created_at|date:'Y-m-d' }}">{{ order.created_at|date:"M j, Y" }}</time></dd>
+      </dl>
+    </header>
+
+    <div class="invoice-details">
+      <section>
+        <h2>Bill to</h2>
+        <address>
+          <strong>{{ order.full_name }}</strong><br>
+          {{ order.address_line_1 }}<br>
+          {% if order.address_line_2 %}{{ order.address_line_2 }}<br>{% endif %}
+          {{ order.city }}, {{ order.state }}<br>
+          {{ order.country }}<br>
+          {{ order.email }}
+        </address>
+      </section>
+      <section>
+        <h2>Order and payment</h2>
+        <dl>
+          <dt>Order number</dt>
+          <dd>{{ order.order_number }}</dd>
+          <dt>Order status</dt>
+          <dd>{{ order.get_status_display }}</dd>
+          {% if order.payment %}
+          <dt>Payment method</dt>
+          <dd>{{ order.payment.get_payment_method_display }}</dd>
+          <dt>Payment status</dt>
+          {% if order.payment.status == 'Completed' %}
+          <dd>Payment received</dd>
+          {% elif order.payment.payment_method == 'cash_on_delivery' and order.payment.status == 'Pending' and order.status != order.STATUS_CANCELLED %}
+          <dd>Due on delivery</dd>
+          {% else %}
+          <dd>{{ order.payment.get_status_display }}</dd>
+          {% endif %}
+          {% else %}
+          <dt>Payment status</dt>
+          <dd>No payment on record</dd>
+          {% endif %}
+        </dl>
+      </section>
+    </div>
+
+    <table class="invoice-items">
+      <thead>
+        <tr>
+          <th scope="col">Item</th>
+          <th scope="col">Qty</th>
+          <th scope="col">Unit price</th>
+          <th scope="col">Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in order_products %}
+        <tr>
+          <th scope="row">
+            {{ item.product_name }}
+            {% if item.color or item.size %}
+            <small>
+              {% if item.color %}Color: {{ item.color }}{% endif %}
+              {% if item.color and item.size %} · {% endif %}
+              {% if item.size %}Size: {{ item.size }}{% endif %}
+            </small>
+            {% endif %}
+          </th>
+          <td>{{ item.quantity }}</td>
+          <td>${{ item.product_price|floatformat:"2u" }}</td>
+          <td>${{ item.sub_total|floatformat:"2u" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <dl class="invoice-totals">
+      <dt>Subtotal</dt>
+      <dd>${{ subtotal|floatformat:"2u" }}</dd>
+      <dt>Tax</dt>
+      <dd>${{ order.tax|floatformat:"2u" }}</dd>
+      <dt>Total (USD)</dt>
+      <dd><strong>${{ order.order_total|floatformat:"2u" }}</strong></dd>
+    </dl>
+  </main>
+</body>
+</html>

@@ -1,0 +1,53 @@
+{% extends 'accounts/dashboard_base.html' %}
+{% block dashboard_content %}
+<article class="card atlas-dashboard-card">
+  <header class="card-header d-flex justify-content-between align-items-center">
+    <strong>Order {{ order.order_number }}</strong>
+    <a href="{% url 'accounts:dashboard' %}">Back to orders</a>
+  </header>
+  <div class="card-body">
+    <p class="mb-1"><strong>{{ order.full_name }}</strong></p>
+    <p class="mb-1">{{ order.email }} · {{ order.phone }}</p>
+    <p class="mb-1">{{ order.full_address }}</p>
+    <p class="mb-3 text-muted">
+      Placed {{ order.created_at|date:"M j, Y" }} · {{ order.get_status_display }}
+      {% if order.payment %} · {{ order.payment.get_payment_method_display }}{% endif %}
+    </p>
+    {% for item in order_products %}
+    <div class="atlas-dashboard-item">
+      <div>
+        <strong>{{ item.product_name }}</strong>
+        <div class="text-muted small">
+          Qty {{ item.quantity }}
+          {% if item.size %} · {{ item.size }}{% endif %}
+          {% if item.color %} · {{ item.color }}{% endif %}
+        </div>
+      </div>
+      <span>${{ item.sub_total }}</span>
+    </div>
+    {% endfor %}
+    <hr>
+    <dl class="dlist-align">
+      <dt>Tax:</dt>
+      <dd class="text-right">${{ order.tax }}</dd>
+    </dl>
+    <dl class="dlist-align">
+      <dt>Grand Total:</dt>
+      <dd class="text-right text-dark"><strong>${{ order.order_total }}</strong></dd>
+    </dl>
+    <a href="{% url 'orders:invoice' order.order_number %}" class="btn btn-outline-secondary mb-3">View invoice</a>
+    {% if return_request %}
+    <p class="mb-0">Return status: <strong>{{ return_request.status }}</strong></p>
+    {% elif order.can_request_return %}
+    <form method="post" action="{% url 'accounts:request_return' order.order_number %}" class="mt-3">
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="id_reason">Request a return</label>
+        {{ return_form.reason }}
+      </div>
+      <button type="submit" class="btn btn-atlas-primary">Submit return request</button>
+    </form>
+    {% endif %}
+  </div>
+</article>
+{% endblock %}

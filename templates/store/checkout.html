@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<section class="section-pagetop atlas-store-hero">
+  <div class="container">
+    <h2 class="title-page">Checkout</h2>
+    <p class="text-white-50 mb-0">
+      {{ quantity }} item{{ quantity|pluralize }} · ${{ grand_total }} total
+    </p>
+  </div>
+</section>
+
+<section class="section-content padding-y atlas-store-page atlas-cart-page atlas-checkout-page">
+  <div class="container">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="row">
+        <div class="col-lg-8 mb-4 mb-lg-0">
+          <div class="card atlas-cart-card">
+            <div class="card-body">
+              <h5 class="atlas-cart-summary-title">Billing details</h5>
+              {% if form_errors %}
+              <div class="atlas-field-errors mb-3" role="alert">
+                {% for error in form_errors %}
+                <p class="atlas-field-error">{{ error }}</p>
+                {% endfor %}
+              </div>
+              {% endif %}
+              <div class="row">
+                <div class="col-md-6 form-group">
+                  <label for="id_first_name">First name</label>
+                  <input type="text" class="form-control" id="id_first_name" name="first_name"
+                    value="{{ billing.first_name }}" placeholder="First name" required>
+                </div>
+                <div class="col-md-6 form-group">
+                  <label for="id_last_name">Last name</label>
+                  <input type="text" class="form-control" id="id_last_name" name="last_name"
+                    value="{{ billing.last_name }}" placeholder="Last name" required>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-6 form-group">
+                  <label for="id_email">Email</label>
+                  <input type="email" class="form-control" id="id_email" name="email"
+                    value="{{ billing.email }}" placeholder="Email" autocomplete="email" required>
+                </div>
+                <div class="col-md-6 form-group">
+                  <label for="id_phone">Phone</label>
+                  <input type="text" class="form-control" id="id_phone" name="phone"
+                    value="{{ billing.phone }}" placeholder="Phone" autocomplete="tel" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="id_address_line_1">Address</label>
+                <input type="text" class="form-control" id="id_address_line_1" name="address_line_1"
+                  value="{{ billing.address_line_1 }}" placeholder="Street address" autocomplete="address-line1" required>
+              </div>
+              <div class="form-group">
+                <label for="id_address_line_2">Apartment, suite, etc. <span class="text-muted">(optional)</span></label>
+                <input type="text" class="form-control" id="id_address_line_2" name="address_line_2"
+                  value="{{ billing.address_line_2 }}" placeholder="Apartment, suite, unit" autocomplete="address-line2">
+              </div>
+              <div class="row">
+                <div class="col-md-4 form-group">
+                  <label for="id_country">Country</label>
+                  <input type="text" class="form-control" id="id_country" name="country"
+                    value="{{ billing.country }}" placeholder="Country" autocomplete="country-name" required>
+                </div>
+                <div class="col-md-4 form-group">
+                  <label for="id_state">State</label>
+                  <input type="text" class="form-control" id="id_state" name="state"
+                    value="{{ billing.state }}" placeholder="State" autocomplete="address-level1" required>
+                </div>
+                <div class="col-md-4 form-group">
+                  <label for="id_city">City</label>
+                  <input type="text" class="form-control" id="id_city" name="city"
+                    value="{{ billing.city }}" placeholder="City" autocomplete="address-level2" required>
+                </div>
+              </div>
+              <div class="form-group mb-0">
+                <label for="id_order_note">Order note <span class="text-muted">(optional)</span></label>
+                <textarea class="form-control" id="id_order_note" name="order_note" rows="3"
+                  placeholder="Notes about your order">{{ billing.order_note }}</textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="col-lg-4">
+          <div class="card atlas-cart-summary mb-3">
+            <div class="card-body">
+              <h5 class="atlas-cart-summary-title">Your order</h5>
+              {% for item in cart_items %}
+              <div class="atlas-checkout-item">
+                <div>
+                  <strong>{{ item.product.product_name }}</strong>
+                  <div class="text-muted small">
+                    Qty {{ item.quantity }}
+                    {% if item.display_size %} · {{ item.display_size }}{% endif %}
+                    {% if item.display_color %} · {{ item.display_color }}{% endif %}
+                  </div>
+                </div>
+                <span>${{ item.sub_total }}</span>
+              </div>
+              {% endfor %}
+              <hr>
+              <dl class="dlist-align">
+                <dt>Subtotal:</dt>
+                <dd class="text-right">${{ total }}</dd>
+              </dl>
+              <dl class="dlist-align">
+                <dt>Tax:</dt>
+                <dd class="text-right">${{ tax }}</dd>
+              </dl>
+              <dl class="dlist-align">
+                <dt>Grand Total:</dt>
+                <dd class="text-right text-dark"><strong>${{ grand_total }}</strong></dd>
+              </dl>
+            </div>
+          </div>
+
+          <div class="card atlas-cart-summary">
+            <div class="card-body">
+              <h5 class="atlas-cart-summary-title">Payment</h5>
+              <p class="text-center mb-3 text-muted">
+                <i class="fab fa-lg fa-cc-visa"></i>
+                <i class="fab fa-lg fa-cc-mastercard"></i>
+                <i class="fab fa-lg fa-cc-amex"></i>
+                <i class="fab fa-lg fa-cc-stripe"></i>
+              </p>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="payment_method" id="cash_on_delivery"
+                  value="cash_on_delivery" {% if billing.payment_method != 'stripe' %}checked{% endif %}>
+                <label class="form-check-label" for="cash_on_delivery">Cash on Delivery</label>
+              </div>
+              <div class="form-check mb-3">
+                <input class="form-check-input" type="radio" name="payment_method" id="stripe"
+                  value="stripe" {% if billing.payment_method == 'stripe' %}checked{% endif %}>
+                <label class="form-check-label" for="stripe">Stripe</label>
+              </div>
+              <button type="submit" class="btn btn-atlas-primary btn-block">Review order</button>
+              <a href="{% url 'carts:cart' %}" class="btn btn-outline-secondary btn-block">Back to cart</a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </form>
+  </div>
+</section>
+
+{% endblock %}

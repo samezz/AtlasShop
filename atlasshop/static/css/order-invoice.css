@@ -1,0 +1,84 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #f3f5f8;
+  color: #172335;
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+.invoice {
+  max-width: 52rem;
+  margin: 2rem auto;
+  padding: clamp(1rem, 5vw, 3rem);
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+
+.invoice-actions,
+.invoice-header,
+.invoice-details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
+
+.invoice-actions { align-items: center; margin-bottom: 2rem; }
+.invoice-actions a { color: #174e9e; }
+.invoice-actions button {
+  padding: .5rem .85rem;
+  border: 0;
+  border-radius: .25rem;
+  background: #174e9e;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.invoice-header { border-bottom: 2px solid currentColor; padding-bottom: 1rem; }
+.invoice-brand, .invoice h1, .invoice dl { margin: 0; }
+.invoice-brand { font-weight: 700; }
+.invoice h2 { font-size: 1rem; margin: 0 0 .4rem; }
+.invoice dt { font-weight: 600; }
+.invoice dd { margin: 0 0 .4rem; }
+.invoice address { font-style: normal; }
+.invoice-details { margin: 1.5rem 0; }
+
+.invoice-items {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.invoice-items th,
+.invoice-items td {
+  padding: .45rem;
+  border-bottom: 1px solid #d5dbe2;
+  text-align: right;
+  vertical-align: top;
+}
+
+.invoice-items th:first-child { text-align: left; }
+.invoice-items tbody th { font-weight: 500; }
+.invoice-items td { white-space: nowrap; }
+.invoice-items small { display: block; font-weight: 400; }
+
+.invoice .invoice-totals {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: .3rem 1.25rem;
+  justify-content: end;
+  break-inside: avoid;
+  margin-top: 1.5rem;
+}
+
+.invoice-totals dd { text-align: right; }
+
+@media print {
+  body { background: white; color: black; }
+  .invoice { max-width: none; margin: 0; padding: 0; }
+  .invoice-actions { display: none; }
+  .invoice-header, .invoice-details, .invoice-items tr { break-inside: avoid; }
+}

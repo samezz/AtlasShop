@@ -1,38 +1,49 @@
-{% extends 'base.html' %}
-{% load static %}
-{% block content %}
-<section class="section-content padding-y bg">
-  <div class="container">
-    <div class="row">
-      <aside class="col-md-3">
-        <ul class="list-group">
-          <a class="list-group-item active" href="{% url 'accounts:dashboard' %}">My order history</a>
-          <a class="list-group-item" href="#">Transactions</a>
-          <a class="list-group-item" href="#">Return and refunds</a>
-          <a class="list-group-item" href="#">Settings</a>
-          <a class="list-group-item" href="#">My Selling Items</a>
-          <a class="list-group-item" href="#">Received orders</a>
-        </ul>
-        <br>
-        <form method="post" action="{% url 'accounts:logout' %}">
-          {% csrf_token %}
-          <button type="submit" class="btn btn-light btn-block">
-            <i class="fa fa-power-off"></i> <span class="text">Log out</span>
-          </button>
-        </form>
-      </aside>
-      <main class="col-md-9">
-        <article class="card">
-          <header class="card-header">
-            <strong class="d-inline-block mr-3">Hello, {{ user.first_name }}</strong>
-            <span>{{ user.email }}</span>
-          </header>
-          <div class="card-body">
-            <p class="mb-0">Your dashboard is ready. Order history will show here once checkout is in place.</p>
-          </div>
-        </article>
-      </main>
+{% extends 'accounts/dashboard_base.html' %}
+{% block dashboard_content %}
+<article class="card atlas-dashboard-card">
+  <header class="card-header">
+    <strong class="d-inline-block mr-3">Hello, {{ user.first_name }}</strong>
+    <span>{{ user.email }}</span>
+  </header>
+  <div class="card-body">
+    <h5 class="atlas-dashboard-title">My order history</h5>
+    {% if orders %}
+    <div class="table-responsive">
+      <table class="table atlas-dashboard-table mb-0">
+        <thead>
+          <tr>
+            <th>Order</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Payment</th>
+            <th class="text-right">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for order in orders %}
+          <tr>
+            <td>
+              <a href="{% url 'accounts:order_detail' order.order_number %}">{{ order.order_number }}</a>
+            </td>
+            <td>{{ order.created_at|date:"M j, Y" }}</td>
+            <td><span class="atlas-order-status atlas-order-status-{{ order.status|slugify }}">{{ order.get_status_display }}</span></td>
+            <td>
+              {% if order.payment %}
+              {{ order.payment.get_payment_method_display }}
+              {% else %}
+              —
+              {% endif %}
+            </td>
+            <td class="text-right">${{ order.order_total }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
     </div>
+    {% else %}
+    <p class="mb-0 text-muted">You have not placed any orders yet.</p>
+    <a href="{% url 'store:store' %}" class="btn btn-atlas-primary mt-3">Start shopping</a>
+    {% endif %}
   </div>
-</section>
+</article>
 {% endblock %}

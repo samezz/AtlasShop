@@ -1,0 +1,37 @@
+{% extends 'accounts/dashboard_base.html' %}
+{% block dashboard_content %}
+<article class="card atlas-dashboard-card">
+  <header class="card-header">
+    <strong>Received orders</strong>
+  </header>
+  <div class="card-body">
+    {% if received_orders %}
+    {% for entry in received_orders %}
+    <div class="{% if not forloop.last %}mb-4 pb-3 border-bottom{% endif %}">
+      <p class="mb-2">
+        <strong>Order {{ entry.order.order_number }}</strong>
+        · {{ entry.order.created_at|date:"M j, Y" }}
+        · {{ entry.order.get_status_display }}
+      </p>
+      <p class="mb-2 text-muted">{{ entry.order.full_name }} · {{ entry.order.city }}, {{ entry.order.country }}</p>
+      {% for item in entry.items %}
+      <div class="atlas-dashboard-item">
+        <div>
+          <strong>{{ item.product_name }}</strong>
+          <div class="text-muted small">
+            Qty {{ item.quantity }}
+            {% if item.size %} · {{ item.size }}{% endif %}
+            {% if item.color %} · {{ item.color }}{% endif %}
+          </div>
+        </div>
+        <span>${{ item.sub_total }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endfor %}
+    {% else %}
+    <p class="mb-0 text-muted">No orders have been placed for your items yet.</p>
+    {% endif %}
+  </div>
+</article>
+{% endblock %}

@@ -4,9 +4,9 @@ from .models import Cart, CartItem
 
 
 class CartAdmin(admin.ModelAdmin):
-    list_display = ('cart_id', 'date_added')
+    list_display = ('cart_id', 'user', 'date_added')
     list_filter = ('date_added',)
-    search_fields = ('cart_id',)
+    search_fields = ('cart_id', 'user__email')
     date_hierarchy = 'date_added'
     ordering = ('-date_added',)
 

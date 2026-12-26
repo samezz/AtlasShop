@@ -1,0 +1,72 @@
+{% extends 'accounts/dashboard_base.html' %}
+{% block dashboard_content %}
+<article class="card atlas-dashboard-card mb-3">
+  <header class="card-header">
+    <strong>Account details</strong>
+  </header>
+  <div class="card-body">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="form_type" value="profile">
+      {% include 'accounts/includes/field_errors.html' with errors=profile_form.non_field_errors %}
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label for="id_first_name">First name</label>
+          {{ profile_form.first_name }}
+          {% include 'accounts/includes/field_errors.html' with errors=profile_form.first_name.errors %}
+        </div>
+        <div class="col-md-6 form-group">
+          <label for="id_last_name">Last name</label>
+          {{ profile_form.last_name }}
+          {% include 'accounts/includes/field_errors.html' with errors=profile_form.last_name.errors %}
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="id_username">Username</label>
+        {{ profile_form.username }}
+        {% include 'accounts/includes/field_errors.html' with errors=profile_form.username.errors %}
+      </div>
+      <div class="form-group">
+        <label for="id_email">Email</label>
+        {{ profile_form.email }}
+        {% include 'accounts/includes/field_errors.html' with errors=profile_form.email.errors %}
+      </div>
+      <div class="form-group">
+        <label for="id_phone_number">Phone</label>
+        {{ profile_form.phone_number }}
+        {% include 'accounts/includes/field_errors.html' with errors=profile_form.phone_number.errors %}
+      </div>
+      <button type="submit" class="btn btn-atlas-primary">Save details</button>
+    </form>
+  </div>
+</article>
+
+<article class="card atlas-dashboard-card">
+  <header class="card-header">
+    <strong>Change password</strong>
+  </header>
+  <div class="card-body">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="form_type" value="password">
+      {% include 'accounts/includes/field_errors.html' with errors=password_form.non_field_errors %}
+      <div class="form-group">
+        <label for="id_old_password">Current password</label>
+        {{ password_form.old_password }}
+        {% include 'accounts/includes/field_errors.html' with errors=password_form.old_password.errors %}
+      </div>
+      <div class="form-group">
+        <label for="id_new_password1">New password</label>
+        {{ password_form.new_password1 }}
+        {% include 'accounts/includes/field_errors.html' with errors=password_form.new_password1.errors %}
+      </div>
+      <div class="form-group">
+        <label for="id_new_password2">Confirm new password</label>
+        {{ password_form.new_password2 }}
+        {% include 'accounts/includes/field_errors.html' with errors=password_form.new_password2.errors %}
+      </div>
+      <button type="submit" class="btn btn-atlas-primary">Update password</button>
+    </form>
+  </div>
+</article>
+{% endblock %}

@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib.auth import authenticate
+from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 
@@ -213,3 +214,71 @@ class ResetPasswordForm(forms.Form):
             except ValidationError as exc:
                 self.add_error('password1', exc)
         return cleaned
+
+
+class ProfileForm(forms.ModelForm):
+    class Meta:
+        model = Account
+        fields = ['first_name', 'last_name', 'username', 'email', 'phone_number']
+        widgets = {
+            'first_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'First name'}),
+            'last_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Last name'}),
+            'username': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Username'}),
+            'email': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Email', 'autocomplete': 'email'}),
+            'phone_number': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Phone (optional)', 'autocomplete': 'tel'}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['first_name'].error_messages['required'] = 'First name is required.'
+        self.fields['last_name'].error_messages['required'] = 'Last name is required.'
+        self.fields['username'].error_messages['required'] = 'Username is required.'
+        self.fields['email'].error_messages['required'] = 'Email is required.'
+        self.fields['email'].error_messages['invalid'] = 'Please enter a valid email address.'
+
+    def clean_email(self):
+        email = self.cleaned_data['email'].lower()
+        exists = Account.objects.filter(email__iexact=email).exclude(pk=self.instance.pk).exists()
+        if exists:
+            raise forms.ValidationError('An account with this email already exists.')
+        return email
+
+    def clean_username(self):
+        username = self.cleaned_data['username']
+        exists = Account.objects.filter(username__iexact=username).exclude(pk=self.instance.pk).exists()
+        if exists:
+            raise forms.ValidationError('This username is taken.')
+        return username
+
+
+class AccountPasswordChangeForm(PasswordChangeForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['old_password'].widget.attrs.update({
+            'class': 'form-control',
+            'placeholder': 'Current password',
+            'autocomplete': 'current-password',
+        })
+        self.fields['new_password1'].widget.attrs.update({
+            'class': 'form-control',
+            'placeholder': 'New password',
+            'autocomplete': 'new-password',
+        })
+        self.fields['new_password2'].widget.attrs.update({
+            'class': 'form-control',
+            'placeholder': 'Confirm new password',
+            'autocomplete': 'new-password',
+        })
+
+
+class ReturnRequestForm(forms.Form):
+    reason = forms.CharField(
+        label='Reason',
+        max_length=500,
+        error_messages={'required': 'Please tell us why you want to return this order.'},
+        widget=forms.Textarea(attrs={
+            'class': 'form-control',
+            'placeholder': 'Describe the issue with this order',
+            'rows': 3,
+        }),
+    )

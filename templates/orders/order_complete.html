@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<section class="section-pagetop atlas-store-hero">
+  <div class="container">
+    <h2 class="title-page">Thank you</h2>
+    <p class="text-white-50 mb-0">Order {{ order.order_number }} is {{ order.get_status_display|lower }}</p>
+  </div>
+</section>
+
+<section class="section-content padding-y atlas-store-page atlas-cart-page atlas-checkout-page">
+  <div class="container">
+    {% if order.status == order.STATUS_STOCK_ISSUE %}
+    <div class="alert alert-warning" role="status">
+      Your payment was received, but some items are no longer in stock. Your order is on hold for review.
+    </div>
+    {% endif %}
+    <div class="row">
+      <div class="col-lg-8 mb-4 mb-lg-0">
+        <div class="card atlas-cart-card">
+          <div class="card-body">
+            <h5 class="atlas-cart-summary-title">Order details</h5>
+            <p class="mb-1"><strong>{{ order.full_name }}</strong></p>
+            <p class="mb-1">{{ order.email }}</p>
+            <p class="mb-3">{{ order.full_address }}</p>
+            {% for item in order_products %}
+            <div class="atlas-checkout-item">
+              <div>
+                <strong>{{ item.product_name }}</strong>
+                <div class="text-muted small">
+                  Qty {{ item.quantity }}
+                  {% if item.size %} · {{ item.size }}{% endif %}
+                  {% if item.color %} · {{ item.color }}{% endif %}
+                </div>
+              </div>
+              <span>${{ item.sub_total }}</span>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <aside class="col-lg-4">
+        <div class="card atlas-cart-summary mb-3">
+          <div class="card-body">
+            <h5 class="atlas-cart-summary-title">Payment</h5>
+            <p class="text-center mb-3 text-muted">
+              <i class="fab fa-lg fa-cc-visa"></i>
+              <i class="fab fa-lg fa-cc-mastercard"></i>
+              <i class="fab fa-lg fa-cc-amex"></i>
+              <i class="fab fa-lg fa-cc-stripe"></i>
+            </p>
+            <dl class="dlist-align">
+              <dt>Method:</dt>
+              <dd class="text-right">
+                {% if order.payment %}
+                {{ order.payment.get_payment_method_display }}
+                {% else %}
+                —
+                {% endif %}
+              </dd>
+            </dl>
+            <dl class="dlist-align">
+              <dt>Payment status:</dt>
+              <dd class="text-right">
+                {% if order.payment %}
+                {{ order.payment.status }}
+                {% else %}
+                —
+                {% endif %}
+              </dd>
+            </dl>
+            <dl class="dlist-align">
+              <dt>Order status:</dt>
+              <dd class="text-right">{{ order.get_status_display }}</dd>
+            </dl>
+            {% if order.payment %}
+            <p class="text-muted small mb-0">Payment ID: {{ order.payment.payment_id }}</p>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="card atlas-cart-summary">
+          <div class="card-body">
+            <h5 class="atlas-cart-summary-title">Order summary</h5>
+            <dl class="dlist-align">
+              <dt>Tax:</dt>
+              <dd class="text-right">${{ order.tax }}</dd>
+            </dl>
+            <dl class="dlist-align">
+              <dt>Grand Total:</dt>
+              <dd class="text-right text-dark"><strong>${{ order.order_total }}</strong></dd>
+            </dl>
+            {% if order.is_ordered %}
+            <a href="{% url 'orders:invoice' order.order_number %}" class="btn btn-outline-secondary btn-block">View invoice</a>
+            {% endif %}
+            <a href="{% url 'accounts:dashboard' %}" class="btn btn-atlas-primary btn-block">View order history</a>
+            <a href="{% url 'store:store' %}" class="btn btn-outline-secondary btn-block">Continue shopping</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

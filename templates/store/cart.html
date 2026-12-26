@@ -131,21 +131,14 @@
               <dd class="text-right text-dark"><strong>${{ grand_total }}</strong></dd>
             </dl>
             <hr>
-             <p class="text-cente mb-3">
-                <img src="{% static 'images/misc/payments.png' %}" alt="PayPal" class="img-fluid" height="26">
+             <p class="text-center mb-3 text-muted">
+                <i class="fab fa-lg fa-cc-visa"></i>
+                <i class="fab fa-lg fa-cc-mastercard"></i>
+                <i class="fab fa-lg fa-cc-amex"></i>
+                <i class="fab fa-lg fa-cc-stripe"></i>
              </p>
             <hr>
-            <div class="form-check">
-              <input class="form-check-input" type="radio" name="payment_method" id="cash_on_delivery" value="cash_on_delivery" checked>
-              <label class="form-check-label" for="cash_on_delivery">Cash on Delivery</label>
-            </div>
-            <div class="form-check">
-              <input class="form-check-input" type="radio" name="payment_method" id="paypal" value="paypal">
-              <label class="form-check-label" for="paypal">PayPal</label>
-            </div>
-            <button type="button" class="btn btn-atlas-primary btn-block" disabled title="Checkout coming soon">
-              Checkout
-            </button>
+            <a href="{% url 'carts:checkout' %}" class="btn btn-atlas-primary btn-block">Checkout</a>
             <a href="{% url 'store:store' %}" class="btn btn-outline-secondary btn-block">Continue shopping</a>
           </div>
         </div>

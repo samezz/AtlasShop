@@ -1,0 +1,47 @@
+{% extends 'accounts/dashboard_base.html' %}
+{% block dashboard_content %}
+<article class="card atlas-dashboard-card">
+  <header class="card-header">
+    <strong>My Selling Items</strong>
+  </header>
+  <div class="card-body">
+    {% if products %}
+    <div class="table-responsive">
+      <table class="table atlas-dashboard-table mb-0">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Category</th>
+            <th>Stock left</th>
+            <th>Units sold</th>
+            <th>Status</th>
+            <th class="text-right">Price</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for product in products %}
+          <tr>
+            <td>
+              <a href="{% url 'store:product_detail' product.slug %}">{{ product.product_name }}</a>
+            </td>
+            <td>{{ product.category.name }}</td>
+            <td>{{ product.stock }}</td>
+            <td>{{ product.units_sold }}</td>
+            <td>
+              {% if not product.is_available %}Hidden
+              {% elif product.stock < 1 %}Out of stock
+              {% else %}Available
+              {% endif %}
+            </td>
+            <td class="text-right">${{ product.price }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="mb-0 text-muted">You have no selling items yet.</p>
+    {% endif %}
+  </div>
+</article>
+{% endblock %}

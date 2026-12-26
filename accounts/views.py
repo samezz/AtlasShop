@@ -1,6 +1,5 @@
 from django.conf import settings
 from django.contrib import auth, messages
-from django.contrib.auth.decorators import login_required
 from django.core.mail import send_mail
 from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
@@ -12,6 +11,8 @@ from django.utils.http import (
     urlsafe_base64_encode,
 )
 from django.views.decorators.http import require_POST
+
+from carts.services import attach_cart_to_user
 
 from .forms import ForgotPasswordForm, LoginForm, RegistrationForm, ResetPasswordForm
 from .models import Account
@@ -183,7 +184,9 @@ def login_view(request):
     next_url = _safe_next_url(request)
     # If the method is POST and the form is valid, login the user
     if request.method == 'POST' and form.is_valid():
+        anonymous_cart_id = request.session.session_key
         auth.login(request, form.user)
+        attach_cart_to_user(request, anonymous_cart_id)
         messages.success(request, f'Hello, {form.user.first_name}!')
         return redirect(next_url)
 
@@ -201,11 +204,3 @@ def logout_view(request):
     # Add a success message
     messages.info(request, 'You have been signed out.')
     return redirect('home')
-
-# dashboard: This view is used to display the dashboard
-# It returns the dashboard
-# request: The request object: The request object is the request object that is sent to the view
-@login_required(login_url='accounts:login')
-def dashboard(request):
-    # Render the dashboard
-    return render(request, 'accounts/dashboard.html')
