@@ -10,18 +10,22 @@
           <p class="atlas-auth-sub">Welcome back to AtlasShop</p>
           <form method="post" novalidate>
             {% csrf_token %}
-            {% if form.non_field_errors %}
-            <div class="alert alert-danger py-2">{{ form.non_field_errors }}</div>
+            {% if next %}
+            <input type="hidden" name="next" value="{{ next }}">
             {% endif %}
+            {% include 'accounts/includes/field_errors.html' with errors=form.non_field_errors %}
             <div class="form-group">
               <label for="id_email">Email</label>
               {{ form.email }}
-              {{ form.email.errors }}
+              {% include 'accounts/includes/field_errors.html' with errors=form.email.errors %}
             </div>
             <div class="form-group">
-              <label for="id_password">Password</label>
+              <div class="atlas-auth-label-row">
+                <label for="id_password">Password</label>
+                <a href="{% url 'accounts:forgot_password' %}">Forgot password?</a>
+              </div>
               {{ form.password }}
-              {{ form.password.errors }}
+              {% include 'accounts/includes/field_errors.html' with errors=form.password.errors %}
             </div>
             <button type="submit" class="btn btn-atlas-primary btn-block">Sign in</button>
           </form>

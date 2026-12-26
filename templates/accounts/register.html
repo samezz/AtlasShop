@@ -10,42 +10,44 @@
           <p class="atlas-auth-sub">Join AtlasShop — shop across every category</p>
           <form method="post" novalidate>
             {% csrf_token %}
+            {% include 'accounts/includes/field_errors.html' with errors=form.non_field_errors %}
             <div class="row">
               <div class="col-md-6 form-group">
                 <label for="id_first_name">First name</label>
                 {{ form.first_name }}
-                {{ form.first_name.errors }}
+                {% include 'accounts/includes/field_errors.html' with errors=form.first_name.errors %}
               </div>
               <div class="col-md-6 form-group">
                 <label for="id_last_name">Last name</label>
                 {{ form.last_name }}
-                {{ form.last_name.errors }}
+                {% include 'accounts/includes/field_errors.html' with errors=form.last_name.errors %}
               </div>
             </div>
             <div class="form-group">
               <label for="id_username">Username</label>
               {{ form.username }}
-              {{ form.username.errors }}
+              {% include 'accounts/includes/field_errors.html' with errors=form.username.errors %}
             </div>
             <div class="form-group">
               <label for="id_email">Email</label>
               {{ form.email }}
-              {{ form.email.errors }}
+              {% include 'accounts/includes/field_errors.html' with errors=form.email.errors %}
             </div>
             <div class="form-group">
               <label for="id_phone_number">Phone</label>
               {{ form.phone_number }}
+              {% include 'accounts/includes/field_errors.html' with errors=form.phone_number.errors %}
             </div>
             <div class="row">
               <div class="col-md-6 form-group">
                 <label for="id_password1">Password</label>
                 {{ form.password1 }}
-                {{ form.password1.errors }}
+                {% include 'accounts/includes/field_errors.html' with errors=form.password1.errors %}
               </div>
               <div class="col-md-6 form-group">
                 <label for="id_password2">Confirm</label>
                 {{ form.password2 }}
-                {{ form.password2.errors }}
+                {% include 'accounts/includes/field_errors.html' with errors=form.password2.errors %}
               </div>
             </div>
             <button type="submit" class="btn btn-atlas-primary btn-block">Register</button>

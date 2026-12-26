@@ -117,9 +117,12 @@
             <!-- Divider: This divider is used to display the divider -->
             <div class="dropdown-divider"></div>
             <!-- Sign out link: This link is used to display the sign out link -->
-            <a class="dropdown-item text-danger" href="{% url 'accounts:logout' %}">
-              <i class="fas fa-sign-out-alt fa-fw mr-2" aria-hidden="true"></i>Sign out
-            </a>
+            <form method="post" action="{% url 'accounts:logout' %}">
+              {% csrf_token %}
+              <button type="submit" class="dropdown-item text-danger">
+                <i class="fas fa-sign-out-alt fa-fw mr-2" aria-hidden="true"></i>Sign out
+              </button>
+            </form>
           </div>
           {% else %}
           <!-- Account toggle: This toggle is used to display the account toggle -->

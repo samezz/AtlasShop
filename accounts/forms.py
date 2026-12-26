@@ -1,82 +1,215 @@
 from django import forms
 from django.contrib.auth import authenticate
 from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 
 from .models import Account
 
-
+# RegistrationForm: This class is used to register a user
 class RegistrationForm(forms.ModelForm):
+    # password1: The password of the user
     password1 = forms.CharField(
         label='Password',
-        widget=forms.PasswordInput(attrs={'class': 'form-control', 'placeholder': 'Password'}),
+        error_messages={'required': 'Password is required.'},
+        widget=forms.PasswordInput(attrs={'class': 'form-control', 'placeholder': 'Password', 'autocomplete': 'new-password'}),
     )
     password2 = forms.CharField(
+        # label: The label of the password
+        # widget: The widget of the password
         label='Confirm password',
-        widget=forms.PasswordInput(attrs={'class': 'form-control', 'placeholder': 'Confirm password'}),
+        error_messages={'required': 'Please confirm your password.'},
+        # widget: The widget of the password
+        widget=forms.PasswordInput(attrs={'class': 'form-control', 'placeholder': 'Confirm password', 'autocomplete': 'new-password'}),
     )
 
+
     class Meta:
+        # model: The model of the user
         model = Account
+        # fields: The fields of the user
         fields = ['first_name', 'last_name', 'username', 'email', 'phone_number']
+        # widgets: The widgets of the user
         widgets = {
+            # first_name: The first name of the user
             'first_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'First name'}),
+            # last_name: The last name of the user
             'last_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Last name'}),
             'username': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Username'}),
-            'email': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Email'}),
-            'phone_number': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Phone (optional)'}),
+            'email': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Email', 'autocomplete': 'email'}),
+            'phone_number': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Phone (optional)', 'autocomplete': 'tel'}),
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['first_name'].error_messages['required'] = 'First name is required.'
+        self.fields['last_name'].error_messages['required'] = 'Last name is required.'
+        self.fields['username'].error_messages['required'] = 'Username is required.'
+        self.fields['email'].error_messages['required'] = 'Email is required.'
+        self.fields['email'].error_messages['invalid'] = 'Please enter a valid email address.'
+
+    # clean_email: This method is used to clean the email of the user, if the email already exists, raise an error
     def clean_email(self):
+        # email: The email of the user
         email = self.cleaned_data['email'].lower()
+        # If the email already exists, raise an error
         if Account.objects.filter(email__iexact=email).exists():
+            # Raise an error
             raise forms.ValidationError('An account with this email already exists.')
+        # Return the email
         return email
 
+    # clean_username: This method is used to clean the username of the user, if the username already exists, raise an error
     def clean_username(self):
+        # username: The username of the user
         username = self.cleaned_data['username']
+        # If the username already exists, raise an error
         if Account.objects.filter(username__iexact=username).exists():
+            # Raise an error
             raise forms.ValidationError('This username is taken.')
+        # Return the username
         return username
 
+    # clean: This method is used to clean the password of the user, if the password does not match, raise an error
+
     def clean(self):
+        # cleaned: The cleaned data of the user, it is a dictionary of the cleaned data,
         cleaned = super().clean()
+        # p1: The password of the user
         p1 = cleaned.get('password1')
+        # p2: The password of the user
         p2 = cleaned.get('password2')
+        # If the password does not match, raise an error
         if p1 and p2 and p1 != p2:
+            # Raise an error
             self.add_error('password2', 'Passwords do not match.')
+        # If the password is valid, validate the password
         if p1:
-            validate_password(p1)
+            user = Account(
+                email=cleaned.get('email') or '',
+                username=cleaned.get('username') or '',
+                first_name=cleaned.get('first_name') or '',
+                last_name=cleaned.get('last_name') or '',
+            )
+            try:
+                validate_password(p1, user=user)
+            except ValidationError as exc:
+                self.add_error('password1', exc)
         return cleaned
 
+    # save: This method is used to save the user
     def save(self, commit=True):
+        # user: The user of the user
         user = super().save(commit=False)
+        # Set the password for the user
         user.set_password(self.cleaned_data['password1'])
+        user.is_active = False
+        # If the commit is True, save the user
         if commit:
+            # Save the user
             user.save()
+        # Return the user
         return user
 
 
+# LoginForm: This class is used to login a user
 class LoginForm(forms.Form):
+    # email: The email of the user
     email = forms.EmailField(
-        widget=forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Email', 'autofocus': True}),
+        error_messages={
+            'required': 'Email is required.',
+            'invalid': 'Please enter a valid email address.',
+        },
+        widget=forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Email', 'autofocus': True, 'autocomplete': 'email'}),
     )
+    # password: The password of the user
     password = forms.CharField(
-        widget=forms.PasswordInput(attrs={'class': 'form-control', 'placeholder': 'Password'}),
+        error_messages={'required': 'Password is required.'},
+        # widget: The widget of the password
+        widget=forms.PasswordInput(attrs={'class': 'form-control', 'placeholder': 'Password', 'autocomplete': 'current-password'}),
     )
 
+    # __init__: This method is used to initialize the login form
     def __init__(self, request=None, *args, **kwargs):
+        # request: The request of the user
         self.request = request
+        # user: The user of the user
         self.user = None
+        # Initialize the login form
+        super().__init__(*args, **kwargs)
+
+    # clean: This method is used to clean the login form
+    def clean(self):
+        # cleaned: The cleaned data of the user, it is a dictionary of the cleaned data,
+        cleaned = super().clean()
+        # email: The email of the user
+        email = cleaned.get('email')
+        # password: The password of the user
+        password = cleaned.get('password')
+        # If the email and password are provided, authenticate the user
+        if email and password:
+            account = Account.objects.filter(email__iexact=email).first()
+            if account and account.check_password(password) and not account.is_active:
+                raise forms.ValidationError(
+                    'Please activate your account using the link we sent to your email.'
+                )
+            # Authenticate the user
+            self.user = authenticate(self.request, username=email, password=password)
+            # If the user is None, raise an error
+            if self.user is None:
+                # Raise an error
+                raise forms.ValidationError('Invalid email or password.')
+        # Return the cleaned data: It is a dictionary of the cleaned data, which is used to validate the form
+        return cleaned
+
+
+class ForgotPasswordForm(forms.Form):
+    email = forms.EmailField(
+        error_messages={
+            'required': 'Email is required.',
+            'invalid': 'Please enter a valid email address.',
+        },
+        widget=forms.EmailInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'Email',
+            'autofocus': True,
+            'autocomplete': 'email',
+        }),
+    )
+
+
+class ResetPasswordForm(forms.Form):
+    password1 = forms.CharField(
+        label='New password',
+        error_messages={'required': 'Password is required.'},
+        widget=forms.PasswordInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'New password',
+            'autocomplete': 'new-password',
+        }),
+    )
+    password2 = forms.CharField(
+        label='Confirm password',
+        error_messages={'required': 'Please confirm your password.'},
+        widget=forms.PasswordInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'Confirm password',
+            'autocomplete': 'new-password',
+        }),
+    )
+
+    def __init__(self, user, *args, **kwargs):
+        self.user = user
         super().__init__(*args, **kwargs)
 
     def clean(self):
         cleaned = super().clean()
-        email = cleaned.get('email')
-        password = cleaned.get('password')
-        if email and password:
-            self.user = authenticate(self.request, username=email, password=password)
-            if self.user is None:
-                raise forms.ValidationError('Invalid email or password.')
-            if not self.user.is_active:
-                raise forms.ValidationError('This account is inactive.')
+        password1 = cleaned.get('password1')
+        password2 = cleaned.get('password2')
+        if password1 and password2 and password1 != password2:
+            self.add_error('password2', 'Passwords do not match.')
+        if password1:
+            try:
+                validate_password(password1, user=self.user)
+            except ValidationError as exc:
+                self.add_error('password1', exc)
         return cleaned
