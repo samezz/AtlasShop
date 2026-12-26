@@ -76,6 +76,66 @@ body.atlas-shop .atlas-store-page .btn-primary:focus {
   border-color: var(--atlas-primary-hover);
 }
 
+body.atlas-shop .atlas-product-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+body.atlas-shop .atlas-product-actions .btn i {
+  margin-right: 0.4rem;
+}
+
+body.atlas-shop .atlas-product-actions .btn-primary i,
+body.atlas-shop .atlas-product-actions .btn-primary .atlas-cart-icon-btn {
+  margin-right: 0;
+  margin-left: 0.4rem;
+}
+
+body.atlas-shop .atlas-product-actions .atlas-cart-icon-btn {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  display: inline-block;
+  vertical-align: -0.15em;
+}
+
+body.atlas-shop .atlas-cart-page .atlas-cart-icon-empty {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  display: inline-block;
+}
+
+body.atlas-shop .btn-atlas-primary .atlas-cart-icon-btn,
+body.atlas-shop .atlas-product-actions .btn-primary .atlas-cart-icon-btn {
+  width: 18px;
+  height: 18px;
+  margin-left: 0.4rem;
+  object-fit: contain;
+  display: inline-block;
+  vertical-align: -0.2em;
+  filter: brightness(0) invert(1);
+}
+
+body.atlas-shop .btn-sm.btn-atlas-primary .atlas-cart-icon-btn {
+  width: 16px;
+  height: 16px;
+}
+
+body.atlas-shop .atlas-store-page .btn-outline-primary {
+  color: var(--atlas-primary);
+  border-color: var(--atlas-primary);
+}
+
+body.atlas-shop .atlas-store-page .btn-outline-primary:hover,
+body.atlas-shop .atlas-store-page .btn-outline-primary:focus {
+  background-color: var(--atlas-primary);
+  border-color: var(--atlas-primary);
+  color: #fff;
+}
+
 body.atlas-shop .atlas-store-page .btn-outline-secondary {
   color: #475569;
   border-color: #cbd5e1;
@@ -108,6 +168,16 @@ body.atlas-shop .atlas-store-page .page-link:hover {
   color: var(--atlas-primary-hover);
 }
 
+body.atlas-shop .atlas-store-page .page-item.disabled .page-link,
+body.atlas-shop .atlas-store-page .page-item.disabled .page-link:hover,
+body.atlas-shop .atlas-store-page .page-item.disabled .page-link:focus {
+  color: #94a3b8;
+  background-color: #f8fafc;
+  border-color: #e2e8f0;
+  pointer-events: none;
+  cursor: default;
+}
+
 body.atlas-shop .atlas-page .atlas-page-title,
 body.atlas-shop .section-name .section-title {
   color: #1e1b4b;
@@ -127,4 +197,93 @@ body.atlas-shop .card-product-grid .price,
 body.atlas-shop .text-atlas-price {
   color: var(--atlas-primary);
   font-weight: 600;
+}
+
+body.atlas-shop .atlas-cart-page .atlas-cart-card,
+body.atlas-shop .atlas-cart-page .atlas-cart-summary {
+  border: 1px solid #e2e8f0;
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+body.atlas-shop .atlas-cart-page .atlas-cart-summary-title {
+  color: #1e1b4b;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+
+body.atlas-shop .atlas-cart-page .table-shopping-cart .price {
+  color: var(--atlas-primary);
+}
+
+body.atlas-shop .atlas-cart-page .table-shopping-cart .itemside .aside {
+  display: block;
+}
+
+body.atlas-shop .atlas-cart-page .table-shopping-cart img.img-sm,
+body.atlas-shop .atlas-cart-page .table-shopping-cart .img-sm {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 0.4rem;
+  background: #f8fafc;
+}
+
+body.atlas-shop .atlas-cart-page .input-spinner form {
+  display: flex;
+  margin: 0;
+}
+
+body.atlas-shop .atlas-cart-page .input-spinner .btn {
+  border-color: #e2e8f0;
+}
+
+body.atlas-shop .atlas-cart-page .btn-atlas-primary {
+  background-color: var(--atlas-primary);
+  border-color: var(--atlas-primary);
+  color: #fff;
+}
+
+@media (max-width: 991.98px) {
+  body.atlas-shop .atlas-cart-page .table-shopping-cart thead {
+    display: none;
+  }
+
+  body.atlas-shop .atlas-cart-page .table-shopping-cart,
+  body.atlas-shop .atlas-cart-page .table-shopping-cart tbody,
+  body.atlas-shop .atlas-cart-page .table-shopping-cart tr,
+  body.atlas-shop .atlas-cart-page .table-shopping-cart td {
+    display: block;
+    width: 100%;
+  }
+
+  body.atlas-shop .atlas-cart-page .table-shopping-cart tr {
+    padding: 1rem 0.25rem;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  body.atlas-shop .atlas-cart-page .table-shopping-cart tr:last-child {
+    border-bottom: 0;
+  }
+
+  body.atlas-shop .atlas-cart-page .table-shopping-cart td {
+    padding: 0.4rem 1rem;
+    text-align: left !important;
+  }
+
+  body.atlas-shop .atlas-cart-page .table-shopping-cart td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 0.35rem;
+    color: #64748b;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  body.atlas-shop .atlas-cart-page .table-shopping-cart td[data-label="Product"]::before,
+  body.atlas-shop .atlas-cart-page .table-shopping-cart td[data-label="Remove"]::before {
+    display: none;
+  }
 }

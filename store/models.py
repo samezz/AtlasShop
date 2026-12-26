@@ -2,6 +2,20 @@ from django.db import models
 from category.models import Category
 
 
+class VariationManager(models.Manager):
+    def colors(self):
+        return super().filter(variation_category='color', is_active=True)
+
+    def sizes(self):
+        return super().filter(variation_category='size', is_active=True)
+
+
+VARIATION_CATEGORY_CHOICES = (
+    ('color', 'color'),
+    ('size', 'size'),
+)
+
+
 # Create your models here.
 class Product(models.Model):
     product_name = models.CharField(max_length=200, unique=True)
@@ -36,8 +50,35 @@ class Product(models.Model):
 
     @property
     def color_list(self):
+        values = list(
+            self.variation_set.colors().order_by('id').values_list('variation_value', flat=True)
+        )
+        if values:
+            return values
         return Product._comma_separated_list(self.colors)
 
     @property
     def size_list(self):
+        values = list(
+            self.variation_set.sizes().order_by('id').values_list('variation_value', flat=True)
+        )
+        if values:
+            return values
         return Product._comma_separated_list(self.sizes)
+
+
+class Variation(models.Model):
+    product = models.ForeignKey(Product, on_delete=models.CASCADE)
+    variation_category = models.CharField(max_length=100, choices=VARIATION_CATEGORY_CHOICES)
+    variation_value = models.CharField(max_length=100)
+    is_active = models.BooleanField(default=True)
+    created_date = models.DateTimeField(auto_now=True)
+
+    objects = VariationManager()
+
+    class Meta:
+        unique_together = ('product', 'variation_category', 'variation_value')
+        ordering = ('product__product_name', 'variation_category', 'id')
+
+    def __str__(self):
+        return self.variation_value

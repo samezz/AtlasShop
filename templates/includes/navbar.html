@@ -9,7 +9,7 @@
       <span><strong>AtlasShop</strong> — Free delivery on your first order · Support 24/7</span>
     </div>
   </div>
-
+  
   <nav class="navbar navbar-expand-lg atlas-navbar">
     <div class="container align-items-center">
       <a class="navbar-brand" href="{% url 'home' %}">
@@ -22,7 +22,17 @@
       </button>
 
       <div class="collapse navbar-collapse" id="atlasNav">
-        <form class="atlas-search-form" action="{% url 'store:store' %}" method="get" role="search">
+        <!-- Search form: This form is used to search for products -->
+        <!-- It returns the products that match the query -->
+        <!-- search_suggest: The view to search for products -->
+        <!-- store: The view to display the products by category -->
+        <form class="atlas-search-form" action="{% url 'store:store' %}" method="get" role="search"
+          data-atlas-search data-search-url="{% url 'store:search_suggest' %}">
+
+          <!-- Search wrap: This wrap is used to display the search form -->
+          <!-- It returns the products that match the query -->
+          <!-- search_suggest: The view to search for products -->
+          <!-- store: The view to display the products by category -->§
           <div class="atlas-search-wrap">
             <div class="dropdown atlas-category-dropdown" data-atlas-category-dropdown>
               <button class="category-toggle dropdown-toggle" type="button" id="atlasCategoryToggle"
@@ -30,6 +40,10 @@
                 <img src="{% static 'images/icons/Categories.png' %}" alt="" class="atlas-category-icon" width="20" height="20">
                 <span class="label">Categories</span>
               </button>
+              <!-- Category dropdown menu: This menu is used to display the categories -->
+              <!-- It returns the categories -->
+              <!-- category:detail: The view to display the category detail page -->
+              <!-- nav_categories: The categories to display -->
               <div class="dropdown-menu" id="atlasCategoryMenu">
                 {% for cat in nav_categories %}
                 <a class="dropdown-item" href="{% url 'category:detail' cat.slug %}">{{ cat.name }}</a>
@@ -38,62 +52,89 @@
                 {% endfor %}
               </div>
             </div>
-            <input type="search" class="form-control" name="q" placeholder="Search products, brands, and more…"
-              aria-label="Search" value="{{ request.GET.q }}">
+            <!-- Search input: This input is used to search for products -->
+            <!-- It returns the products that match the query -->
+            <!-- search_suggest: The view to search for products -->
+            <!-- store: The view to display the products by category -->
+            <input type="search" class="form-control" name="q" id="atlasSearchInput"
+              placeholder="Search products, brands, and more…" aria-label="Search"
+              value="{{ request.GET.q }}" autocomplete="off" aria-autocomplete="list"
+              aria-controls="atlasSearchSuggestList" aria-expanded="false">
+            <!-- Search button: This button is used to search for products -->
             <button class="btn-search" type="submit" aria-label="Search">
               <i class="fa fa-search"></i>
             </button>
+            <!-- Search suggest: This suggest is used to display the search suggest -->
+            <div class="atlas-search-suggest" id="atlasSearchSuggest" hidden>
+              <ul class="atlas-search-suggest-list" id="atlasSearchSuggestList" role="listbox"></ul>
+            </div>
           </div>
         </form>
 
+        <!-- Navbar links: These links are used to display the navbar links -->
         <ul class="navbar-nav atlas-nav-links d-none d-lg-flex ml-lg-2">
           <li class="nav-item">
             <a class="nav-link" href="{% url 'home' %}">Home</a>
           </li>
+          <!-- Store link: This link is used to display the store -->
           <li class="nav-item">
             <a class="nav-link" href="{% url 'store:store' %}">Store</a>
           </li>
         </ul>
 
+        <!-- Cart: This cart is used to display the cart -->
         <div class="atlas-actions ml-lg-auto mt-3 mt-lg-0">
-          <a href="#" class="atlas-action-btn" title="Cart (coming soon)" aria-disabled="true">
-            <i class="fa fa-shopping-cart"></i>
-            <span class="badge badge-danger notify">0</span>
+          <a href="{% url 'carts:cart' %}" class="atlas-action-btn" title="Cart" aria-label="Cart, {{ cart_count|default:0 }} item{{ cart_count|default:0|pluralize }}">
+            <img src="{% static 'images/icons/shopping-cart-50.png' %}" alt="" class="atlas-cart-icon" width="24" height="24">
+            <span class="badge badge-danger notify">{{ cart_count|default:0 }}</span>
           </a>
         </div>
 
+        <!-- Account dropdown: This dropdown is used to display the account dropdown -->  
         <div class="dropdown atlas-account-dropdown ml-lg-2 mt-3 mt-lg-0">
+          <!-- If the user is authenticated, display the account dropdown -->
           {% if user.is_authenticated %}
+          <!-- Account toggle: This toggle is used to display the account toggle -->
           <button class="atlas-account-toggle dropdown-toggle" type="button" data-toggle="dropdown"
             data-boundary="viewport" aria-haspopup="true" aria-expanded="false">
             <i class="far fa-user-circle atlas-account-icon" aria-hidden="true"></i>
             <span class="atlas-account-greeting">Hello {{ user.first_name|default:"there" }}</span>
           </button>
+          <!-- Account menu: This menu is used to display the account menu -->
           <div class="dropdown-menu dropdown-menu-right atlas-account-menu">
             <h6 class="dropdown-header text-truncate">{{ user.get_full_name|default:user.email }}</h6>
+            <!-- My account link: This link is used to display the my account link -->
             <a class="dropdown-item" href="{% url 'accounts:dashboard' %}">
               <i class="fas fa-user fa-fw mr-2" aria-hidden="true"></i>My account
             </a>
+            <!-- Admin link: This link is used to display the admin link -->
             {% if user.is_staff %}
+
             <a class="dropdown-item" href="{% url 'admin:index' %}">
               <i class="fas fa-cog fa-fw mr-2" aria-hidden="true"></i>Admin
             </a>
             {% endif %}
+            <!-- Divider: This divider is used to display the divider -->
             <div class="dropdown-divider"></div>
+            <!-- Sign out link: This link is used to display the sign out link -->
             <a class="dropdown-item text-danger" href="{% url 'accounts:logout' %}">
               <i class="fas fa-sign-out-alt fa-fw mr-2" aria-hidden="true"></i>Sign out
             </a>
           </div>
           {% else %}
+          <!-- Account toggle: This toggle is used to display the account toggle -->
           <button class="atlas-account-toggle dropdown-toggle" type="button" data-toggle="dropdown"
             data-boundary="viewport" aria-haspopup="true" aria-expanded="false">
             <i class="far fa-user-circle atlas-account-icon" aria-hidden="true"></i>
             <span class="atlas-account-greeting">Account</span>
-          </button>
+          </button> 
+          <!-- Account menu: This menu is used to display the account menu -->
           <div class="dropdown-menu dropdown-menu-right atlas-account-menu">
+            <!-- Sign in link: This link is used to display the sign in link -->
             <a class="dropdown-item" href="{% url 'accounts:login' %}">
               <i class="fas fa-sign-in-alt fa-fw mr-2" aria-hidden="true"></i>Sign in
             </a>
+            <!-- Create account link: This link is used to display the create account link -->
             <a class="dropdown-item" href="{% url 'accounts:register' %}">
               <i class="fas fa-user-plus fa-fw mr-2" aria-hidden="true"></i>Create account
             </a>
@@ -104,6 +145,7 @@
     </div>
   </nav>
 
+  <!-- Subnav: This subnav is used to display the subnav -->
   <div class="atlas-subnav d-none d-lg-block">
     <div class="container">
       <ul class="nav">
@@ -136,8 +178,12 @@
     </div>
   </div>
 
+  <!-- Messages: These messages are used to display the messages -->
+  <!-- It returns the messages -->
+  <!-- messages: The messages to display -->
   {% if messages %}
   <div class="atlas-flash-wrap" aria-live="polite">
+    <!-- Loop through the messages and display the messages -->
     {% for message in messages %}
     <div class="alert atlas-flash-alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} text-center mb-0" role="alert">{{ message }}</div>
     {% endfor %}

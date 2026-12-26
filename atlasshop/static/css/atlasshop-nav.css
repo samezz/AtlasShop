@@ -176,6 +176,97 @@ body.atlas-shop {
   color: #fff;
 }
 
+.atlas-search-suggest {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 0.45rem);
+  z-index: 1070;
+  background: #fff;
+  border-radius: 0.75rem;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.2);
+  max-height: min(70vh, 380px);
+  overflow-y: auto;
+}
+
+.atlas-search-suggest-list {
+  list-style: none;
+  margin: 0;
+  padding: 0.35rem 0;
+}
+
+.atlas-search-suggest-item,
+.atlas-search-suggest-empty,
+.atlas-search-suggest-all {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.55rem 0.9rem;
+  color: #1e293b;
+  text-decoration: none;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.atlas-search-suggest-item:hover,
+.atlas-search-suggest-item.is-active,
+.atlas-search-suggest-all:hover,
+.atlas-search-suggest-all.is-active {
+  background: #eef2ff;
+  color: var(--atlas-primary);
+  text-decoration: none;
+}
+
+.atlas-search-suggest-thumb {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 0.4rem;
+  background: #f1f5f9;
+  flex-shrink: 0;
+}
+
+.atlas-search-suggest-meta {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.atlas-search-suggest-name {
+  display: block;
+  font-weight: 600;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.atlas-search-suggest-category {
+  display: block;
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+.atlas-search-suggest-price {
+  font-weight: 700;
+  color: var(--atlas-primary);
+  flex-shrink: 0;
+}
+
+.atlas-search-suggest-empty {
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+.atlas-search-suggest-all {
+  justify-content: center;
+  font-weight: 600;
+  font-size: 0.85rem;
+  border-top: 1px solid #e2e8f0;
+  color: var(--atlas-primary);
+}
+
 .atlas-nav-links .nav-link {
   color: var(--atlas-nav-text) !important;
   font-weight: 500;
@@ -212,6 +303,13 @@ body.atlas-shop {
 .atlas-actions .atlas-action-btn:hover {
   background: rgba(255, 255, 255, 0.1);
   color: #fff;
+}
+
+.atlas-actions .atlas-action-btn .atlas-cart-icon {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  display: block;
 }
 
 .atlas-actions .atlas-action-btn .notify {

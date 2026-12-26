@@ -1,6 +1,8 @@
 from django.core.paginator import Paginator
 from django.db.models import Q
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render
+from django.urls import reverse
 from category.models import Category
 from .models import Product
 
@@ -56,11 +58,64 @@ def store(request, category_slug=None):
         },
     )
 
+# search_suggest: This view is used to search for products
+# It returns the products that match the query
+def search_suggest(request):
+    # Get the query from the request
+    query = request.GET.get('q', '').strip()
+    # Initialize the results list
+    results = []
+    # If the query is not empty, filter the products by the query
+    if query:
+        # Filter the products by the query
+        products = (
+            Product.objects.filter(is_available=True)
+            .filter(
+                # Filter the products by the product name, description, and category name
+                # Q is a query object that is used to filter the products by the query
+                # icontains is a case-insensitive contains search
+                # | = OR is used to combine the filters: product name or description or category name
+                Q(product_name__icontains=query)
+                # Filter the products by the description
+                | Q(description__icontains=query)
+                # Filter the products by the category name
+                | Q(category__name__icontains=query)
+            )
+            .select_related('category')
+            .order_by('product_name')[:8]
+        )
+        # loop through the products and add the products to the results list
+        for product in products:
+            # Add the product to the results list
+            results.append(
+                {
+                    # Add the product name to the results list
+                    'name': product.product_name,
+                    # Add the category name to the results list
+                    'category': product.category.name,
+                    # Add the price to the results list
+                    'price': product.price,
+                    # Add the url to the results list
+                    'url': reverse('store:product_detail', args=[product.slug]),
+                    # Add the image to the results list
+                    'image': product.images.url if product.images else '',
+                }
+            )
+    # Return the results as a JSON response: {'query': query, 'results': results}
+    return JsonResponse({'query': query, 'results': results})
 
+# product_detail: This view is used to display the product detail page
+# It returns the product detail page
 def product_detail(request, product_slug):
+    # Get the product object from the database
     product = get_object_or_404(
+        # Filter the products by the slug, is_available, and category
         Product.objects.select_related('category'),
+        # Filter the products by the slug, is_available, and category
+        # Filter the products by the slug, is_available, and category
         slug=product_slug,
+        # Filter the products by the slug, is_available, and category
         is_available=True,
     )
+    # Render the product detail page with the product
     return render(request, 'store/product_detail.html', {'product': product})

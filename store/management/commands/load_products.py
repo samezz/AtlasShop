@@ -4,7 +4,7 @@ from django.core.management.base import BaseCommand
 from django.utils.text import slugify
 
 from category.models import Category
-from store.models import Product
+from store.models import Product, Variation
 
 STATIC_PRODUCT_IMAGES = settings.BASE_DIR / 'atlasshop' / 'static' / 'images' / 'Products'
 
@@ -77,6 +77,56 @@ PRODUCTS = [
         'stock': 35,
         'description': 'Short-sleeve patterned shirt with a casual look.',
         'colors': 'Navy Print, White',
+        'sizes': 'S, M, L, XL',
+    },
+    {
+        'product_name': 'Light Blue Dress Shirt',
+        'image': 'shirt1.jpg',
+        'category_slug': 'shirts',
+        'price': 59,
+        'stock': 30,
+        'description': 'Light blue long-sleeve dress shirt with a clean button front.',
+        'colors': 'Light Blue',
+        'sizes': 'S, M, L, XL',
+    },
+    {
+        'product_name': 'Gray Plaid Shirt',
+        'image': 'shirt2.jpg',
+        'category_slug': 'shirts',
+        'price': 62,
+        'stock': 28,
+        'description': 'Gray and brown plaid shirt with a button-down collar.',
+        'colors': 'Gray, Brown',
+        'sizes': 'S, M, L, XL',
+    },
+    {
+        'product_name': 'Cream Check Shirt',
+        'image': 'shirt3.jpg',
+        'category_slug': 'shirts',
+        'price': 58,
+        'stock': 32,
+        'description': 'Cream check shirt with a fine grid pattern.',
+        'colors': 'Cream, Brown',
+        'sizes': 'S, M, L, XL',
+    },
+    {
+        'product_name': 'Olive Utility Shirt',
+        'image': 'shirt4.jpg',
+        'category_slug': 'shirts',
+        'price': 64,
+        'stock': 24,
+        'description': 'Olive long-sleeve shirt with chest pockets and metal buttons.',
+        'colors': 'Olive',
+        'sizes': 'S, M, L, XL',
+    },
+    {
+        'product_name': 'Pink Hoodie',
+        'image': 'shirt5.jpg',
+        'category_slug': 'shirts',
+        'price': 55,
+        'stock': 26,
+        'description': 'Soft pink hoodie with a kangaroo pocket and drawstring hood.',
+        'colors': 'Pink',
         'sizes': 'S, M, L, XL',
     },
     {
@@ -256,6 +306,21 @@ class Command(BaseCommand):
 
             with image_path.open('rb') as image_file:
                 product.images.save(row['image'], File(image_file), save=True)
+
+            for color in Product._comma_separated_list(row.get('colors', '')):
+                Variation.objects.get_or_create(
+                    product=product,
+                    variation_category='color',
+                    variation_value=color,
+                    defaults={'is_active': True},
+                )
+            for size in Product._comma_separated_list(row.get('sizes', '')):
+                Variation.objects.get_or_create(
+                    product=product,
+                    variation_category='size',
+                    variation_value=size,
+                    defaults={'is_active': True},
+                )
 
         self.stdout.write(
             self.style.SUCCESS(

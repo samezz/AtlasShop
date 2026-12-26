@@ -44,7 +44,7 @@
           <a class="page-link" href="?page={{ products.previous_page_number }}">Previous</a>
         </li>
         {% else %}
-        <li class="page-item disabled"><span class="page-link">Previous</span></li>
+        <li class="page-item disabled"><span class="page-link" aria-disabled="true">Previous</span></li>
         {% endif %}
 
         {% for num in products.paginator.page_range %}
@@ -58,7 +58,7 @@
           <a class="page-link" href="?page={{ products.next_page_number }}">Next</a>
         </li>
         {% else %}
-        <li class="page-item disabled"><span class="page-link">Next</span></li>
+        <li class="page-item disabled"><span class="page-link" aria-disabled="true">Next</span></li>
         {% endif %}
       </ul>
     </nav>

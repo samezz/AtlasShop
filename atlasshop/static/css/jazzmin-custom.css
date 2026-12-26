@@ -85,3 +85,88 @@ body.sidebar-mini.sidebar-collapse .sidebar-menu .nav-link p {
   max-width: min(280px, 90vw);
   height: auto;
 }
+
+/* Classic Django FILTER sidebar, matching the changelist screenshot */
+.atlas-changelist-layout.has-filters {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.25rem;
+}
+
+.atlas-changelist-layout.has-filters #changelist-form {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+#changelist-filter {
+  flex: 0 0 240px;
+  width: 240px;
+  background: #f8f8f8;
+  border: 1px solid #eee;
+  margin: 0;
+  padding: 0 0 8px;
+}
+
+#changelist-filter h2 {
+  background: #79aec8;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 400;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  margin: 0 0 12px;
+  padding: 8px 15px;
+}
+
+#changelist-filter h3 {
+  color: #666;
+  font-size: 0.875rem;
+  font-weight: 700;
+  margin: 0;
+  padding: 0 15px 8px;
+}
+
+#changelist-filter ul {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0 15px 12px;
+  border-bottom: 1px solid #eee;
+}
+
+#changelist-filter ul:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+}
+
+#changelist-filter li {
+  list-style: none;
+  margin: 0;
+  padding: 3px 0;
+}
+
+#changelist-filter a {
+  display: block;
+  color: #5b80b2;
+  text-decoration: none;
+}
+
+#changelist-filter li.selected a {
+  color: #447e9b;
+  font-weight: 700;
+}
+
+#changelist-filter a:hover,
+#changelist-filter a:focus {
+  color: #036;
+}
+
+@media (max-width: 767.98px) {
+  .atlas-changelist-layout.has-filters {
+    flex-direction: column;
+  }
+
+  #changelist-filter {
+    width: 100%;
+    flex-basis: auto;
+  }
+}

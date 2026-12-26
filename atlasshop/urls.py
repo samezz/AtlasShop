@@ -26,6 +26,7 @@ urlpatterns = [
     path('categories/', include('category.urls')),
     path('store/', include('store.urls')),
     path('', home, name='home'),
+    path('cart/', include('carts.urls')),
 
     # static files: This is the code for the static files.
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

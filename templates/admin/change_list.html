@@ -52,7 +52,7 @@
     {% endblock %}
 
     <div class="col-12">
-        <div>
+        <div class="atlas-changelist-layout{% if cl.has_filters %} has-filters{% endif %}">
             <form id="changelist-form" method="post"{% if cl.formset and cl.formset.is_multipart %}enctype="multipart/form-data"{% endif %} novalidate>{% csrf_token %}
                 <div id="content-main">
                     {% if cl.formset and cl.formset.errors %}
@@ -79,6 +79,13 @@
                     </div>
                 </div>
             </form>
+
+            {% if cl.has_filters %}
+            <aside id="changelist-filter" aria-labelledby="changelist-filter-header">
+                <h2 id="changelist-filter-header">{% trans 'Filter' %}</h2>
+                {% for spec in cl.filter_specs %}{% admin_list_filter cl spec %}{% endfor %}
+            </aside>
+            {% endif %}
         </div>
 
         <br class="clear"/>

@@ -12,6 +12,17 @@
       <a href="{% url 'store:product_detail' product.slug %}" class="title">{{ product.product_name }}</a>
       <div class="text-muted small">{{ product.category.name }}</div>
       <div class="price mt-1 text-atlas-price">${{ product.price }}</div>
+      {% if product.stock > 0 %}
+      <form action="{% url 'carts:add_cart' product.id %}" method="post" class="mt-2">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-sm btn-block btn-atlas-primary">
+          Add to cart
+          <img src="{% static 'images/icons/shopping-cart-50.png' %}" alt="" class="atlas-cart-icon atlas-cart-icon-btn" width="16" height="16">
+        </button>
+      </form>
+      {% else %}
+      <button type="button" class="btn btn-sm btn-block btn-secondary mt-2" disabled>Out of stock</button>
+      {% endif %}
     </figcaption>
   </div>
 </div>

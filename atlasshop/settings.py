@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     'category',
     'accounts.apps.AccountsConfig',
     'store',
+    'carts',
 ]
 
 MIDDLEWARE = [
@@ -56,6 +57,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'category.context_processors.navbar_categories',
+                'carts.context_processors.cart_counter',
             ],
         },
     },
@@ -150,12 +152,7 @@ JAZZMIN_SETTINGS = {
     ],
     'show_sidebar': True,
     'navigation_expanded': True,
-    'side_menu': [
-        {'model': 'category.Category', 'name': 'Categories', 'icon': 'fas fa-tags'},
-        {'model': 'store.Product', 'name': 'Products', 'icon': 'fas fa-box'},
-        {'model': 'accounts.Account', 'name': 'Accounts', 'icon': 'fas fa-user'},
-    ],
-    'order_with_respect_to': ['category', 'store', 'accounts'],
+    'order_with_respect_to': ['category', 'store', 'carts', 'accounts'],
     'icons': {
         'accounts': 'fas fa-users-cog',
         'accounts.Account': 'fas fa-user',
@@ -163,6 +160,10 @@ JAZZMIN_SETTINGS = {
         'category.Category': 'fas fa-tags',
         'store': 'fas fa-shopping-bag',
         'store.Product': 'fas fa-box',
+        'store.Variation': 'fas fa-sliders-h',
+        'carts': 'fas fa-shopping-cart',
+        'carts.Cart': 'fas fa-shopping-cart',
+        'carts.CartItem': 'fas fa-cart-plus',
     },
     'default_icon_parents': 'fas fa-chevron-circle-right',
     'default_icon_children': 'far fa-circle',

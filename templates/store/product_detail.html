@@ -50,45 +50,104 @@
               {% endif %}
             </p>
 
+            <!-- Add to cart form: This form is used to add the product to the cart -->
+            {% if product.stock > 0 %}
+            <form action="{% url 'carts:add_cart' product.id %}" method="post">
+              {% csrf_token %}
+              {% if product.color_list %}
+
+              <hr>
+              <!-- Item option select: This select is used to display the item option select -->
+              <div class="row">
+                <div class="item-option-select">
+                  <!-- Choose color heading: This heading is used to display the choose color heading -->
+                  <h6>Choose color</h6>
+
+                  <div class="btn-group btn-group-sm btn-group-toggle" data-toggle="buttons">
+                    <!-- Loop through the colors and display the colors -->
+                    {% for color in product.color_list %}
+                    <!-- Label: This label is used to display the color -->
+                    <label class="btn btn-light{% if forloop.first %} active{% endif %}">
+                      <input type="radio" name="color" value="{{ color }}" autocomplete="off"{% if forloop.first %} checked{% endif %}>
+                      {{ color }}
+                    </label>
+                    {% endfor %}
+                  </div>
+                </div>
+              </div>
+
+            <hr>
+
+            <!-- Item option select: This select is used to display the item option select -->
+            <div class="row">
+              <div class="item-option-select">
+                <!-- Choose size heading: This heading is used to display the choose size heading -->
+                <h6>Choose size</h6>
+              </div>
+            </div>
+              {% endif %}
+              {% if product.size_list %}
+              <div class="row">
+                <div class="item-option-select">
+                  <h6>Select size</h6>
+                  <div class="btn-group btn-group-sm btn-group-toggle" data-toggle="buttons">
+                    {% for size in product.size_list %}
+                    <label class="btn btn-light{% if forloop.first %} active{% endif %}">
+                      <input type="radio" name="size" value="{{ size }}" autocomplete="off"{% if forloop.first %} checked{% endif %}>
+                      {{ size }}
+                    </label>
+                    {% endfor %}
+                  </div>
+                </div>
+              </div>
+              {% endif %}
+              <hr>
+
+              <!-- Atlas product actions: These actions are used to display the product actions -->
+              <div class="atlas-product-actions">
+                <button type="submit" class="btn btn-primary">
+                  <span class="text">Add to cart</span>
+                  <img src="{% static 'images/icons/shopping-cart-50.png' %}" alt="" class="atlas-cart-icon atlas-cart-icon-btn" width="18" height="18">
+                </button>
+                <a href="{% url 'carts:cart' %}" class="btn btn-outline-primary">
+                  <i class="fas fa-eye" aria-hidden="true"></i>
+                  <span class="text">View shopping cart</span>
+                </a>
+                <a href="{% url 'store:store' %}?category={{ product.category.slug }}" class="btn btn-outline-secondary">
+                  Back to store
+                </a>
+              </div>
+            </form>
+
+            {% else %}
+            <!-- If the product has colors or sizes, display the colors and sizes -->
+            {% if product.color_list or product.size_list %}
+            <hr>
+            <!-- If the product has colors, display the colors -->
             {% if product.color_list %}
-            <hr>
-            <div class="row">
-              <div class="item-option-select">
-                <h6>Choose color</h6>
-                <div class="btn-group btn-group-sm btn-group-toggle" data-toggle="buttons">
-                  {% for color in product.color_list %}
-                  <label class="btn btn-light{% if forloop.first %} active{% endif %}">
-                    <input type="radio" name="radio_color" autocomplete="off"{% if forloop.first %} checked{% endif %}>
-                    {{ color }}
-                  </label>
-                  {% endfor %}
-                </div>
-              </div>
-            </div>
+            <p class="small text-muted mb-1">Colors: {{ product.colors }}</p>
             {% endif %}
+            <!-- If the product has sizes, display the sizes -->
             {% if product.size_list %}
-            <div class="row">
-              <div class="item-option-select">
-                <h6>Select size</h6>
-                <div class="btn-group btn-group-sm btn-group-toggle" data-toggle="buttons">
-                  {% for size in product.size_list %}
-                  <label class="btn btn-light{% if forloop.first %} active{% endif %}">
-                    <input type="radio" name="radio_size" autocomplete="off"{% if forloop.first %} checked{% endif %}>
-                    {{ size }}
-                  </label>
-                  {% endfor %}
-                </div>
-              </div>
-            </div>
+            <p class="small text-muted mb-1">Sizes: {{ product.sizes }}</p>
+            {% endif %}
             {% endif %}
             <hr>
-            <a href="#" class="btn btn-primary" title="Cart coming soon" aria-disabled="true">
-              <span class="text">Add to cart</span>
-              <i class="fas fa-shopping-cart"></i>
-            </a>
-            <a href="{% url 'store:store' %}?category={{ product.category.slug }}" class="btn btn-outline-secondary ml-2">
-              Back to store
-            </a>
+            <!-- Atlas product actions: These actions are used to display the product actions -->
+            <div class="atlas-product-actions">
+              <!-- Out of stock button: This button is used to display the out of stock button -->
+              <button type="button" class="btn btn-secondary" disabled>Out of stock</button>
+              <!-- View shopping cart link: This link is used to display the view shopping cart link -->
+              <a href="{% url 'carts:cart' %}" class="btn btn-outline-primary">
+                <i class="fas fa-eye" aria-hidden="true"></i>
+                <span class="text">View shopping cart</span>
+              </a>
+              <!-- Back to store link: This link is used to display the back to store link -->
+              <a href="{% url 'store:store' %}?category={{ product.category.slug }}" class="btn btn-outline-secondary">
+                Back to store
+              </a>
+            </div>
+            {% endif %}
           </article>
         </main>
       </div>
