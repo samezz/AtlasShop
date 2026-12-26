@@ -1,0 +1,9 @@
+<span class="atlas-rating-summary">
+  {% if product.review_count %}
+  {% include 'includes/rating_stars.html' with rating=product.average_rating only %}
+  <span aria-hidden="true">{{ product.average_rating|floatformat:1 }}/5</span>
+  <span class="text-muted">({{ product.review_count }} review{{ product.review_count|pluralize }})</span>
+  {% else %}
+  <span class="text-muted">No reviews yet</span>
+  {% endif %}
+</span>

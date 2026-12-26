@@ -1,0 +1,76 @@
+<section id="reviews" class="card mt-4" aria-labelledby="reviews-heading">
+  <div class="card-body">
+    <h3 id="reviews-heading" class="h4">Customer reviews</h3>
+    {% include 'includes/rating_summary.html' %}
+
+    {% if own_review %}
+    <p class="mt-3 mb-0">
+      <strong>Your review: {{ own_review.get_status_display }}</strong>
+      {% if own_review.status == 'rejected' %}
+      {% if review_form %}You can edit it and submit it again.{% endif %}
+      {% elif own_review.status == 'published' and review_form %}
+      Changes will need approval before your review appears again.
+      {% endif %}
+    </p>
+    {% endif %}
+
+    {% if review_form %}
+    <form method="post" action="{{ reviews_url }}" class="mt-4">
+      {% csrf_token %}
+      <h4 class="h5">{% if own_review %}Edit your review{% else %}Write a review{% endif %}</h4>
+      {% if not own_review %}<p class="text-muted">New reviews are checked before they’re published.</p>{% endif %}
+      <fieldset class="form-group">
+        <legend class="h6">Your rating</legend>
+        <div class="atlas-rating-picker">
+          {% for option in review_form.rating %}
+          <label>
+            {{ option.tag }}
+            <span class="atlas-rating-choice" aria-hidden="true">★</span>
+            <span class="sr-only">{{ option.choice_label }}</span>
+          </label>
+          {% endfor %}
+        </div>
+        {{ review_form.rating.errors }}
+      </fieldset>
+      <div class="form-group">
+        {{ review_form.comment.label_tag }}
+        {{ review_form.comment }}
+        {{ review_form.comment.errors }}
+      </div>
+      <button type="submit" class="btn btn-atlas-primary">Save review</button>
+    </form>
+    {% elif user.is_authenticated %}
+    <p class="text-muted mt-3 mb-0">You can review this product after a verified purchase.</p>
+    {% else %}
+    <p class="text-muted mt-3 mb-0">
+      <a href="{% url 'accounts:login' %}?next={{ reviews_url|urlencode }}">Sign in</a> to review a product you purchased.
+    </p>
+    {% endif %}
+
+    {% for review in reviews %}
+    <article class="border-top mt-3 pt-3">
+      <header class="d-flex flex-wrap align-items-center">
+        <strong class="mr-2">{{ review.user.first_name|default:"AtlasShop customer" }}</strong>
+        <span class="badge badge-light mr-2">{% if review.is_demo %}Sample review{% else %}Verified purchase{% endif %}</span>
+        <time class="text-muted small" datetime="{{ review.updated_at|date:'Y-m-d' }}">{{ review.updated_at|date:"M j, Y" }}</time>
+      </header>
+      {% include 'includes/rating_stars.html' with rating=review.rating only %}
+      {% if review.comment %}
+      <div class="atlas-review-comment mt-2">{{ review.comment }}</div>
+      {% endif %}
+    </article>
+    {% endfor %}
+
+    {% if reviews.has_other_pages %}
+    <nav class="mt-4" aria-label="Review pages">
+      {% if reviews.has_previous %}
+      <a class="btn btn-outline-secondary btn-sm" href="?review_page={{ reviews.previous_page_number }}#reviews">Previous</a>
+      {% endif %}
+      <span class="mx-2">Page {{ reviews.number }} of {{ reviews.paginator.num_pages }}</span>
+      {% if reviews.has_next %}
+      <a class="btn btn-outline-secondary btn-sm" href="?review_page={{ reviews.next_page_number }}#reviews">Next</a>
+      {% endif %}
+    </nav>
+    {% endif %}
+  </div>
+</section>

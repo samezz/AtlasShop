@@ -1,9 +1,10 @@
+from django import forms
 from django.contrib import admin
 from django.utils.html import format_html
 
 from orders.models import with_units_sold
 
-from .models import Product, Variation
+from .models import Product, ProductReview, Variation
 
 
 class ProductAdmin(admin.ModelAdmin):
@@ -59,6 +60,55 @@ class VariationAdmin(admin.ModelAdmin):
     list_filter = ('product', 'variation_category', 'variation_value')
     search_fields = ('product__product_name', 'variation_category', 'variation_value')
     list_display_links = ('product', 'variation_value')
+
+
+class ProductReviewModerationForm(forms.ModelForm):
+    review_version = forms.CharField(widget=forms.HiddenInput)
+
+    class Meta:
+        model = ProductReview
+        fields = ('status', 'review_version')
+        help_texts = {'status': 'Choose Published to approve this review or Rejected to keep it private.'}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk:
+            self.initial['review_version'] = self.instance.updated_at.isoformat()
+
+    def clean(self):
+        cleaned_data = super().clean()
+        version = cleaned_data.get('review_version')
+        if self.instance.pk and version and version != self.instance.updated_at.isoformat():
+            raise forms.ValidationError('The buyer edited this review. Read the updated review before saving.')
+        return cleaned_data
+
+
+@admin.register(ProductReview)
+class ProductReviewAdmin(admin.ModelAdmin):
+    form = ProductReviewModerationForm
+    readonly_fields = ('product', 'user', 'rating', 'comment', 'is_demo', 'updated_at')
+    fields = (*readonly_fields, 'status', 'review_version')
+    list_display = ('product', 'user', 'rating', 'status', 'updated_at')
+    list_filter = ('status', 'rating', 'is_demo')
+    search_fields = ('product__product_name', 'user__email', 'comment')
+    list_select_related = ('product', 'user')
+
+    def has_add_permission(self, request):
+        return False
+
+    def get_queryset(self, request):
+        reviews = super().get_queryset(request)
+        if (
+            request.method == 'POST'
+            and request.resolver_match
+            and request.resolver_match.url_name == 'store_productreview_change'
+        ):
+            # Keep the version checked by the form stable while saving the moderation decision.
+            return reviews.select_for_update()
+        return reviews
+
+    def save_model(self, request, obj, form, change):
+        obj.save(update_fields=['status'])
 
 
 # Register your models here. We pass the Product model and the ProductAdmin class to the register function.

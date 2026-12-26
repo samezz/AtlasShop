@@ -25,7 +25,7 @@ def store(request):
 def category_detail(request, slug):
     category = get_object_or_404(Category, slug=slug)
     product_queryset = (
-        Product.objects.filter(category=category, is_available=True)
+        Product.objects.filter(category=category, is_available=True).with_review_stats()
         .select_related('category')
         .order_by('product_name')
     )

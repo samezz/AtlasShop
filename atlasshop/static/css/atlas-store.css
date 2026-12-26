@@ -382,6 +382,68 @@ body.atlas-shop .atlas-dashboard-page .atlas-field-error {
   color: #b91c1c;
 }
 
+.atlas-rating-summary {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.125rem 0.35rem;
+  font-size: 0.875rem;
+}
+
+.atlas-rating-stars {
+  position: relative;
+  display: inline-block;
+  color: #64748b;
+  white-space: nowrap;
+  font-family: "Segoe UI Symbol", sans-serif;
+}
+
+.atlas-rating-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  color: #995600;
+}
+
+.atlas-rating-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.atlas-rating-picker label {
+  position: relative;
+  margin-bottom: 0;
+  cursor: pointer;
+}
+
+.atlas-rating-choice {
+  display: grid;
+  place-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.375rem;
+  color: #64748b;
+  font: 1.5rem "Segoe UI Symbol", sans-serif;
+}
+
+.atlas-rating-picker input:checked + .atlas-rating-choice,
+.atlas-rating-picker label:has(~ label input:checked) .atlas-rating-choice {
+  color: #995600;
+  background: #fff3d4;
+  border-color: #995600;
+}
+
+.atlas-rating-picker input:focus-visible + .atlas-rating-choice {
+  outline: 2px solid #174e9e;
+  outline-offset: 2px;
+}
+
+#reviews .errorlist { color: #b91c1c; }
+.atlas-review-comment { overflow-wrap: anywhere; white-space: pre-wrap; }
+
 @media (max-width: 767.98px) {
   body.atlas-shop .atlas-dashboard-page .atlas-dashboard-table thead {
     display: none;

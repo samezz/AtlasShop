@@ -1,15 +1,26 @@
+from django.contrib import messages
+from django.contrib.auth.views import redirect_to_login
 from django.core.paginator import Paginator
 from django.db.models import Q
-from django.http import JsonResponse
-from django.shortcuts import get_object_or_404, render
+from django.http import HttpResponseForbidden, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
+from django.views.decorators.http import require_http_methods
+
 from category.models import Category
-from .models import Product
+from orders.models import Order, OrderProduct
+
+from .forms import ProductReviewForm
+from .models import Product, ProductReview
 
 
 # Display the products in the store
 def store(request, category_slug=None):
-    products = Product.objects.filter(is_available=True).select_related('category').order_by('-created_date')
+    products = (
+        Product.objects.filter(is_available=True).with_review_stats()
+        .select_related('category').order_by('-created_date')
+    )
     categories = Category.objects.all().order_by('name')
 
     # Get the query, category slug, min price, and max price from the request. 'q' is the query, 'category' is the category slug, 'min_price' is the minimum price, and 'max_price' is the maximum price.
@@ -104,18 +115,70 @@ def search_suggest(request):
     # Return the results as a JSON response: {'query': query, 'results': results}
     return JsonResponse({'query': query, 'results': results})
 
-# product_detail: This view is used to display the product detail page
-# It returns the product detail page
+def _can_review(product, user):
+    return (
+        OrderProduct.objects.filter(
+            product=product, ordered=True, order__user=user, order__is_ordered=True,
+        )
+        .exclude(order__status__in=Order.STATUSES_WITHOUT_STOCK)
+        .filter(
+            Q(order__status=Order.STATUS_DELIVERED)
+            | Q(order__payment__payment_method='stripe', order__payment__status='Completed')
+        )
+        .exists()
+    )
+
+
+@require_http_methods(['GET', 'HEAD', 'POST'])
 def product_detail(request, product_slug):
-    # Get the product object from the database
     product = get_object_or_404(
-        # Filter the products by the slug, is_available, and category
-        Product.objects.select_related('category'),
-        # Filter the products by the slug, is_available, and category
-        # Filter the products by the slug, is_available, and category
+        Product.objects.select_related('category').with_review_stats(),
         slug=product_slug,
-        # Filter the products by the slug, is_available, and category
         is_available=True,
     )
-    # Render the product detail page with the product
-    return render(request, 'store/product_detail.html', {'product': product})
+    reviews_url = f'{request.path}#reviews'
+    can_review = request.user.is_authenticated and _can_review(product, request.user)
+    review_form = None
+    if request.method == 'POST':
+        if not request.user.is_authenticated:
+            return redirect_to_login(reviews_url, reverse('accounts:login'))
+        if not can_review:
+            return HttpResponseForbidden('Only verified buyers of this product can leave a review.')
+
+        review_form = ProductReviewForm(request.POST)
+        if review_form.is_valid():
+            review, created = product.reviews.get_or_create(
+                user=request.user, defaults=review_form.cleaned_data,
+            )
+            updated = 0
+            if not created:
+                updated = product.reviews.filter(pk=review.pk).exclude(**review_form.cleaned_data).update(
+                    **review_form.cleaned_data,
+                    status=ProductReview.Status.PENDING,
+                    updated_at=timezone.now(),
+                )
+            if created or updated:
+                messages.success(request, 'Your review was submitted for approval.')
+            else:
+                messages.info(request, 'No changes were made to your review.')
+            return redirect(reviews_url)
+
+    own_review = product.reviews.filter(user=request.user).first() if request.user.is_authenticated else None
+    if can_review and review_form is None:
+        initial = {'rating': own_review.rating, 'comment': own_review.comment} if own_review else None
+        review_form = ProductReviewForm(initial=initial)
+
+    published_reviews = product.reviews.filter(status=ProductReview.Status.PUBLISHED).select_related('user')
+    reviews = Paginator(published_reviews, 10).get_page(request.GET.get('review_page'))
+    return render(
+        request,
+        'store/product_detail.html',
+        {
+            'product': product,
+            'reviews': reviews,
+            'reviews_url': reviews_url,
+            'review_form': review_form,
+            'own_review': own_review,
+        },
+        status=400 if request.method == 'POST' else 200,
+    )

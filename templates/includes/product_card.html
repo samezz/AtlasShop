@@ -11,6 +11,7 @@
     <figcaption class="info-wrap">
       <a href="{% url 'store:product_detail' product.slug %}" class="title">{{ product.product_name }}</a>
       <div class="text-muted small">{{ product.category.name }}</div>
+      {% include 'includes/rating_summary.html' %}
       <div class="price mt-1 text-atlas-price">${{ product.price }}</div>
       {% if product.stock > 0 %}
       <form action="{% url 'carts:add_cart' product.id %}" method="post" class="mt-2">

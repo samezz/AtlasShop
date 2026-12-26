@@ -1,6 +1,17 @@
 from django.conf import settings
 from django.db import models
+from django.db.models import Avg, Count, Q
+
 from category.models import Category
+
+
+class ProductQuerySet(models.QuerySet):
+    def with_review_stats(self):
+        published = Q(reviews__status=ProductReview.Status.PUBLISHED)
+        return self.annotate(
+            average_rating=Avg('reviews__rating', filter=published),
+            review_count=Count('reviews', filter=published),
+        )
 
 
 class VariationManager(models.Manager):
@@ -47,6 +58,8 @@ class Product(models.Model):
     created_date = models.DateTimeField(auto_now_add=True)
     modified_date = models.DateTimeField(auto_now=True)
 
+    objects = ProductQuerySet.as_manager()
+
     def __str__(self):
         return self.product_name
 
@@ -90,3 +103,34 @@ class Variation(models.Model):
 
     def __str__(self):
         return self.variation_value
+
+
+class ProductReview(models.Model):
+    class Status(models.TextChoices):
+        PENDING = 'pending', 'Pending approval'
+        PUBLISHED = 'published', 'Published'
+        REJECTED = 'rejected', 'Rejected'
+
+    RATING_CHOICES = (
+        (1, '1 star'), (2, '2 stars'), (3, '3 stars'), (4, '4 stars'), (5, '5 stars'),
+    )
+    COMMENT_MAX_LENGTH = 2000
+
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='reviews')
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    rating = models.PositiveSmallIntegerField(choices=RATING_CHOICES)
+    comment = models.CharField(max_length=COMMENT_MAX_LENGTH, blank=True)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
+    is_demo = models.BooleanField('sample review', default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ('-updated_at', '-pk')
+        constraints = [
+            models.UniqueConstraint(fields=('product', 'user'), name='unique_review_per_product_buyer'),
+            models.CheckConstraint(condition=Q(rating__range=(1, 5)), name='product_review_rating_1_to_5'),
+        ]
+
+    def __str__(self):
+        return f'{self.product} review ({self.rating}/5)'

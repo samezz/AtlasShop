@@ -6,7 +6,7 @@ from store.models import Product
 
 def home(request):
     products = (
-        Product.objects.filter(is_available=True)
+        Product.objects.filter(is_available=True).with_review_stats()
         .select_related('category')
         .order_by('-created_date')[:8]
     )

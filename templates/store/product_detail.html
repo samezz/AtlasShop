@@ -31,6 +31,9 @@
               <a href="{% url 'category:detail' product.category.slug %}">{{ product.category.name }}</a>
             </p>
             <h2 class="title">{{ product.product_name }}</h2>
+            <a href="#reviews" class="d-inline-block mb-2">
+              {% include 'includes/rating_summary.html' %}
+            </a>
 
             <div class="mb-3">
               <var class="price h4">${{ product.price }}</var>
@@ -154,18 +157,7 @@
     </div>
     <!-- ============================ COMPONENT 1 END .// ================================= -->
 
-    <br>
-
-    <div class="row">
-      <div class="col-md-9">
-        <header class="section-heading">
-          <h3>Customer reviews</h3>
-        </header>
-
-        {% comment %}No Review model yet — placeholder when you add one later.{% endcomment %}
-        <p class="text-muted">No reviews yet. Be the first to share your thoughts.</p>
-      </div>
-    </div>
+    {% include 'store/product_reviews.html' %}
 
   </div>
 </section>

@@ -117,6 +117,7 @@
                     <span class="price">${{ product.price }}</span>
                   </div>
                 </div>
+                <div class="mb-2">{% include 'includes/rating_summary.html' %}</div>
                 {% if product.stock > 0 %}
                 <form action="{% url 'carts:add_cart' product.id %}" method="post">
                   {% csrf_token %}
