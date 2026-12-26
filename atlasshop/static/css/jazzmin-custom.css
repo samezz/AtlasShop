@@ -86,6 +86,27 @@ body.sidebar-mini.sidebar-collapse .sidebar-menu .nav-link p {
   height: auto;
 }
 
+.atlas-admin-order-thumbnails {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 7rem;
+}
+
+.atlas-admin-order-thumbnail {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #d5dbe2;
+  border-radius: 0.25rem;
+  background-color: #fff;
+  color: #64748b;
+  object-fit: contain;
+  vertical-align: middle;
+}
+
 /* Classic Django FILTER sidebar, matching the changelist screenshot */
 .atlas-changelist-layout.has-filters {
   display: flex;

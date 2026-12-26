@@ -3,6 +3,7 @@
 
 {% block content %}
 
+{% if hero_banners %}
 <section class="atlas-hero" aria-label="Promotions">
   <div id="atlasHeroCarousel" class="carousel slide carousel-fade atlas-hero-carousel" data-ride="carousel"
     data-interval="10000" data-pause="hover" data-wrap="true">
@@ -19,10 +20,6 @@
       <div class="carousel-item{% if forloop.first %} active{% endif %}">
         <img src="{% static banner %}" class="d-block w-100" alt="AtlasShop promotion {{ forloop.counter }}">
       </div>
-      {% empty %}
-      <div class="carousel-item active">
-        <img src="{% static 'images/banners/1.jpg' %}" class="d-block w-100" alt="AtlasShop promotions">
-      </div>
       {% endfor %}
     </div>
     {% if hero_banners|length > 1 %}
@@ -37,6 +34,7 @@
     {% endif %}
   </div>
 </section>
+{% endif %}
 
 <section class="section-name padding-y-sm">
   <div class="container">

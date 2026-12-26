@@ -170,11 +170,16 @@ def product_detail(request, product_slug):
 
     published_reviews = product.reviews.filter(status=ProductReview.Status.PUBLISHED).select_related('user')
     reviews = Paginator(published_reviews, 10).get_page(request.GET.get('review_page'))
+    gallery_images = [photo.image for photo in product.gallery_images.all() if photo.image]
+    if product.images:
+        gallery_images.insert(0, product.images)
+
     return render(
         request,
         'store/product_detail.html',
         {
             'product': product,
+            'gallery_images': gallery_images,
             'reviews': reviews,
             'reviews_url': reviews_url,
             'review_form': review_form,

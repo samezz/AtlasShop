@@ -1,8 +1,14 @@
+from io import BytesIO
+from uuid import uuid4
+
 from django import forms
 from django.contrib.auth import authenticate
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
+from django.core.files.base import ContentFile
+from django.core.files.uploadedfile import UploadedFile
+from PIL import Image, ImageOps
 
 from .models import Account
 
@@ -219,13 +225,21 @@ class ResetPasswordForm(forms.Form):
 class ProfileForm(forms.ModelForm):
     class Meta:
         model = Account
-        fields = ['first_name', 'last_name', 'username', 'email', 'phone_number']
+        fields = (
+            'first_name', 'last_name', 'username', 'phone_number', 'profile_picture',
+            'address_line_1', 'address_line_2', 'city', 'state', 'country',
+        )
         widgets = {
             'first_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'First name'}),
             'last_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Last name'}),
             'username': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Username'}),
-            'email': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Email', 'autocomplete': 'email'}),
             'phone_number': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Phone (optional)', 'autocomplete': 'tel'}),
+            'profile_picture': forms.ClearableFileInput(attrs={'accept': 'image/jpeg,image/png,image/webp'}),
+            'address_line_1': forms.TextInput(attrs={'class': 'form-control', 'autocomplete': 'address-line1'}),
+            'address_line_2': forms.TextInput(attrs={'class': 'form-control', 'autocomplete': 'address-line2'}),
+            'city': forms.TextInput(attrs={'class': 'form-control', 'autocomplete': 'address-level2'}),
+            'state': forms.TextInput(attrs={'class': 'form-control', 'autocomplete': 'address-level1'}),
+            'country': forms.TextInput(attrs={'class': 'form-control', 'autocomplete': 'country-name'}),
         }
 
     def __init__(self, *args, **kwargs):
@@ -233,15 +247,29 @@ class ProfileForm(forms.ModelForm):
         self.fields['first_name'].error_messages['required'] = 'First name is required.'
         self.fields['last_name'].error_messages['required'] = 'Last name is required.'
         self.fields['username'].error_messages['required'] = 'Username is required.'
-        self.fields['email'].error_messages['required'] = 'Email is required.'
-        self.fields['email'].error_messages['invalid'] = 'Please enter a valid email address.'
 
-    def clean_email(self):
-        email = self.cleaned_data['email'].lower()
-        exists = Account.objects.filter(email__iexact=email).exclude(pk=self.instance.pk).exists()
-        if exists:
-            raise forms.ValidationError('An account with this email already exists.')
-        return email
+    def clean_profile_picture(self):
+        picture = self.cleaned_data['profile_picture']
+        if not isinstance(picture, UploadedFile):
+            return picture
+        if picture.size > 5 * 1024 * 1024:
+            raise ValidationError('Choose a picture no larger than 5 MB.')
+
+        # Publish only a re-encoded image, not the original uploaded file or its metadata.
+        try:
+            with Image.open(picture) as source, BytesIO() as output:
+                if source.format not in {'JPEG', 'PNG', 'WEBP'}:
+                    raise ValidationError('Choose a JPEG, PNG, or WebP picture.')
+                if source.width * source.height > 16_000_000:
+                    raise ValidationError('Choose a picture under 16 megapixels.')
+                avatar = ImageOps.exif_transpose(source)
+                avatar.thumbnail((512, 512))
+                avatar = avatar.convert('RGBA')
+                avatar.info.clear()
+                avatar.save(output, format='PNG')
+                return ContentFile(output.getvalue(), name=f'{uuid4().hex}.png')
+        except (OSError, ValueError, Image.DecompressionBombError) as exc:
+            raise ValidationError('This picture could not be opened.') from exc
 
     def clean_username(self):
         username = self.cleaned_data['username']
@@ -254,7 +282,10 @@ class ProfileForm(forms.ModelForm):
 class AccountPasswordChangeForm(PasswordChangeForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['old_password'].widget.attrs.update({
+        old_password_attrs = self.fields['old_password'].widget.attrs
+        # On Settings, autofocus would scroll past the profile section.
+        old_password_attrs.pop('autofocus', None)
+        old_password_attrs.update({
             'class': 'form-control',
             'placeholder': 'Current password',
             'autocomplete': 'current-password',

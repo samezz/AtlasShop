@@ -34,17 +34,13 @@ class MyAccountManager(BaseUserManager):
         user.save(using=self._db)
         return user
 
-# create_superuser: This method is used to create a superuser
     def create_superuser(self, first_name, last_name, email, username, password):
-        # Create a superuser    
-        user = self.create_user(first_name, last_name, email, username, password)
-        # Set the user to be an admin
+        user = self.create_user(
+            first_name=first_name, last_name=last_name, username=username, email=email, password=password,
+        )
         user.is_admin = True
-        # Set the user to be a staff
         user.is_staff = True
-        # Set the user to be a superuser
         user.is_superuser = True
-        # Save the superuser
         user.save(using=self._db)
         return user
 
@@ -68,6 +64,12 @@ class Account(AbstractBaseUser, PermissionsMixin):
     email = models.EmailField(max_length=100, unique=True)
     # phone_number: The phone number of the user
     phone_number = models.CharField(max_length=50, blank=True)
+    profile_picture = models.ImageField(upload_to='photos/profiles/', blank=True)
+    address_line_1 = models.CharField(max_length=100, blank=True)
+    address_line_2 = models.CharField(max_length=100, blank=True)
+    city = models.CharField(max_length=50, blank=True)
+    state = models.CharField(max_length=50, blank=True)
+    country = models.CharField(max_length=50, blank=True)
     # date_joined: The date joined of the user
     date_joined = models.DateTimeField(auto_now_add=True)
     # last_login: The last login of the user
@@ -105,3 +107,36 @@ class Account(AbstractBaseUser, PermissionsMixin):
 # __str__: This method is used to return the string representation of the user
     def __str__(self):
         return self.get_full_name() or self.email
+
+
+class SecurityEvent(models.Model):
+    class Kind(models.TextChoices):
+        SIGN_IN_REJECTED = 'sign_in_rejected', 'Sign-in rejected'
+        SIGN_IN_THROTTLED = 'sign_in_throttled', 'Sign-in rate limit reached'
+        STAFF_SIGN_IN = 'staff_sign_in', 'Staff signed in'
+        ADMIN_ACCESS_DENIED = 'admin_access_denied', 'Non-staff admin access denied'
+        STAFF_IDLE_TIMEOUT = 'staff_idle_timeout', 'Staff signed out due to inactivity'
+
+    class Surface(models.TextChoices):
+        ADMIN = 'admin', 'Admin'
+        STOREFRONT = 'storefront', 'Storefront'
+
+    kind = models.CharField(max_length=24, choices=Kind.choices)
+    surface = models.CharField(max_length=10, choices=Surface.choices)
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+    account = models.ForeignKey(Account, null=True, blank=True, on_delete=models.SET_NULL)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ('-created_at', '-pk')
+
+
+class SignInWindow(models.Model):
+    source = models.CharField(max_length=45)
+    started_at = models.PositiveBigIntegerField(db_index=True)
+    attempts = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=('source', 'started_at'), name='unique_sign_in_source_window'),
+        ]

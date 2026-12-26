@@ -76,6 +76,21 @@ body.atlas-shop .atlas-store-page .btn-primary:focus {
   border-color: var(--atlas-primary-hover);
 }
 
+.atlas-product-gallery .img-big-wrap img {
+  width: 100%;
+  height: clamp(240px, 55vw, 450px);
+  object-fit: contain;
+}
+
+.atlas-product-gallery .thumbs-wrap .item-thumb[aria-current] {
+  border: 2px solid var(--atlas-primary);
+}
+
+.atlas-product-gallery .item-thumb:focus-visible {
+  outline: 2px solid var(--atlas-primary);
+  outline-offset: 2px;
+}
+
 body.atlas-shop .atlas-product-actions {
   display: flex;
   flex-wrap: wrap;
@@ -315,6 +330,12 @@ body.atlas-shop .atlas-dashboard-page .atlas-dashboard-card {
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
 }
 
+.atlas-profile-avatar {
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
 body.atlas-shop .atlas-dashboard-page .atlas-dashboard-title {
   color: #1e1b4b;
   font-weight: 700;
@@ -371,6 +392,28 @@ body.atlas-shop .atlas-dashboard-page .atlas-dashboard-item {
   justify-content: space-between;
   gap: 1rem;
   margin-bottom: 0.85rem;
+}
+
+.atlas-order-item-product {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.atlas-order-item-thumbnail {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 56px;
+  height: 56px;
+  padding: 0.2rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.375rem;
+  background-color: #f8fafc;
+  color: #64748b;
+  object-fit: contain;
 }
 
 body.atlas-shop .atlas-dashboard-page .atlas-field-errors {

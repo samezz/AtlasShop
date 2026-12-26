@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
@@ -8,14 +9,11 @@ from orders.models import Order, OrderProduct, Payment, ReturnRequest, with_unit
 from store.models import Product
 
 from .forms import AccountPasswordChangeForm, ProfileForm, ReturnRequestForm
+from .models import Account
 
 
 def _ordered_orders(user):
-    return (
-        Order.objects.filter(user=user, is_ordered=True)
-        .select_related('payment')
-        .prefetch_related('order_products')
-    )
+    return Order.objects.filter(user=user, is_ordered=True).select_related('payment')
 
 
 @login_required(login_url='accounts:login')
@@ -43,7 +41,7 @@ def order_detail(request, order_number):
         {
             'dashboard_section': 'orders',
             'order': order,
-            'order_products': order.order_products.all(),
+            'order_products': order.order_products.select_related('product'),
             'return_request': order.return_requests.first(),
             'return_form': ReturnRequestForm(),
         },
@@ -115,11 +113,20 @@ def settings_view(request):
     if request.method == 'POST':
         form_type = request.POST.get('form_type')
         if form_type == 'profile':
-            profile_form = ProfileForm(request.POST, instance=request.user)
-            if profile_form.is_valid():
-                profile_form.save()
-                messages.success(request, 'Your account details have been updated.')
-                return redirect('accounts:settings')
+            with transaction.atomic():
+                profile = Account.objects.select_for_update().get(pk=request.user.pk)
+                previous_picture = profile.profile_picture
+                profile_form = ProfileForm(request.POST, request.FILES, instance=profile)
+                if profile_form.is_valid():
+                    if profile_form.changed_data:
+                        profile = profile_form.save(commit=False)
+                        profile.save(update_fields=profile_form.changed_data)
+                        if previous_picture and previous_picture.name != profile.profile_picture.name:
+                            transaction.on_commit(
+                                lambda: previous_picture.storage.delete(previous_picture.name), robust=True,
+                            )
+                    messages.success(request, 'Your account details have been updated.')
+                    return redirect('accounts:settings')
         elif form_type == 'password':
             password_form = AccountPasswordChangeForm(request.user, request.POST)
             if password_form.is_valid():

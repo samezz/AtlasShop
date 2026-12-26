@@ -14,16 +14,23 @@
       {% if order.payment %} · {{ order.payment.get_payment_method_display }}{% endif %}
     </p>
     {% for item in order_products %}
-    <div class="atlas-dashboard-item">
-      <div>
-        <strong>{{ item.product_name }}</strong>
-        <div class="text-muted small">
-          Qty {{ item.quantity }}
-          {% if item.size %} · {{ item.size }}{% endif %}
-          {% if item.color %} · {{ item.color }}{% endif %}
+    <div class="atlas-dashboard-item align-items-center">
+      <div class="atlas-order-item-product">
+        {% if item.product.images %}
+        <img src="{{ item.product.images.url }}" class="atlas-order-item-thumbnail" width="56" height="56" alt="" loading="lazy">
+        {% else %}
+        <span class="atlas-order-item-thumbnail" aria-hidden="true"><i class="fas fa-image"></i></span>
+        {% endif %}
+        <div>
+          <strong>{{ item.product_name }}</strong>
+          <div class="text-muted small">
+            Qty {{ item.quantity }}
+            {% if item.size %} · {{ item.size }}{% endif %}
+            {% if item.color %} · {{ item.color }}{% endif %}
+          </div>
         </div>
       </div>
-      <span>${{ item.sub_total }}</span>
+      <span class="text-nowrap">${{ item.sub_total }}</span>
     </div>
     {% endfor %}
     <hr>

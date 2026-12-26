@@ -1,6 +1,8 @@
 from django.conf import settings
 from django.core.files import File
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
+from django.db import transaction
+from django.db.models import Q
 from django.utils.text import slugify
 
 from category.models import Category
@@ -253,77 +255,51 @@ PRODUCTS = [
 
 
 class Command(BaseCommand):
-    help = 'Load sample products from atlasshop/static/images/Products into the database.'
+    help = 'Add missing sample products and categories to the development catalog.'
 
     def handle(self, *args, **options):
+        if not settings.DEBUG:
+            raise CommandError('Sample products can only be loaded in development.')
         if not STATIC_PRODUCT_IMAGES.is_dir():
-            self.stderr.write(self.style.ERROR(f'Image folder not found: {STATIC_PRODUCT_IMAGES}'))
-            return
+            raise CommandError(f'Image folder not found: {STATIC_PRODUCT_IMAGES}')
+        missing_images = sorted({row['image'] for row in PRODUCTS if not (STATIC_PRODUCT_IMAGES / row['image']).is_file()})
+        if missing_images:
+            raise CommandError(f'Missing sample images: {", ".join(missing_images)}')
 
         created_count = 0
-        updated_count = 0
-
         for row in PRODUCTS:
-            category = Category.objects.filter(slug=row['category_slug']).first()
-            if category is None:
-                self.stderr.write(
-                    self.style.WARNING(f"Skipping {row['product_name']}: no category '{row['category_slug']}'")
-                )
-                continue
+            created_count += self._create_sample(row)
 
-            image_path = STATIC_PRODUCT_IMAGES / row['image']
-            if not image_path.is_file():
-                self.stderr.write(self.style.WARNING(f"Skipping {row['product_name']}: missing {row['image']}"))
-                continue
+        self.stdout.write(self.style.SUCCESS(
+            f'{created_count} sample products created; {len(PRODUCTS) - created_count} existing products left unchanged.'
+        ))
 
-            slug = slugify(row['product_name'])
-            product, created = Product.objects.get_or_create(
-                slug=slug,
-                defaults={
-                    'product_name': row['product_name'],
-                    'description': row['description'],
-                    'price': row['price'],
-                    'colors': row.get('colors', ''),
-                    'sizes': row.get('sizes', ''),
-                    'stock': row['stock'],
-                    'is_available': True,
-                    'category': category,
-                },
-            )
+    @transaction.atomic
+    def _create_sample(self, row):
+        slug = slugify(row['product_name'])
+        if Product.objects.filter(Q(slug=slug) | Q(product_name=row['product_name'])).exists():
+            return False
 
-            if not created:
-                product.product_name = row['product_name']
-                product.description = row['description']
-                product.price = row['price']
-                product.colors = row.get('colors', '')
-                product.sizes = row.get('sizes', '')
-                product.stock = row['stock']
-                product.is_available = True
-                product.category = category
-                updated_count += 1
-            else:
-                created_count += 1
-
-            with image_path.open('rb') as image_file:
-                product.images.save(row['image'], File(image_file), save=True)
-
-            for color in Product._comma_separated_list(row.get('colors', '')):
-                Variation.objects.get_or_create(
-                    product=product,
-                    variation_category='color',
-                    variation_value=color,
-                    defaults={'is_active': True},
-                )
-            for size in Product._comma_separated_list(row.get('sizes', '')):
-                Variation.objects.get_or_create(
-                    product=product,
-                    variation_category='size',
-                    variation_value=size,
-                    defaults={'is_active': True},
-                )
-
-        self.stdout.write(
-            self.style.SUCCESS(
-                f'Done: {created_count} created, {updated_count} updated ({len(PRODUCTS)} configured).'
-            )
+        category_slug = row['category_slug']
+        category, _ = Category.objects.get_or_create(slug=category_slug, defaults={'name': category_slug.capitalize()})
+        product = Product.objects.create(
+            slug=slug,
+            product_name=row['product_name'],
+            description=row['description'],
+            price=row['price'],
+            colors=row.get('colors', ''),
+            sizes=row.get('sizes', ''),
+            stock=row['stock'],
+            category=category,
         )
+        with (STATIC_PRODUCT_IMAGES / row['image']).open('rb') as image_file:
+            product.images.save(row['image'], File(image_file), save=True)
+
+        for kind, choices in (('color', product.colors), ('size', product.sizes)):
+            for value in Product._comma_separated_list(choices):
+                Variation.objects.create(
+                    product=product,
+                    variation_category=kind,
+                    variation_value=value,
+                )
+        return True

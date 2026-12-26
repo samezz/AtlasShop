@@ -97,7 +97,11 @@
           <!-- Account toggle: This toggle is used to display the account toggle -->
           <button class="atlas-account-toggle dropdown-toggle" type="button" data-toggle="dropdown"
             data-boundary="viewport" aria-haspopup="true" aria-expanded="false">
+            {% if user.profile_picture %}
+            <img src="{{ user.profile_picture.url }}" class="atlas-profile-avatar" width="24" height="24" alt="">
+            {% else %}
             <i class="far fa-user-circle atlas-account-icon" aria-hidden="true"></i>
+            {% endif %}
             <span class="atlas-account-greeting">Hello {{ user.first_name|default:"there" }}</span>
           </button>
           <!-- Account menu: This menu is used to display the account menu -->
@@ -106,6 +110,9 @@
             <!-- My account link: This link is used to display the my account link -->
             <a class="dropdown-item" href="{% url 'accounts:dashboard' %}">
               <i class="fas fa-user fa-fw mr-2" aria-hidden="true"></i>My account
+            </a>
+            <a class="dropdown-item" href="{% url 'accounts:returns' %}">
+              <i class="fas fa-undo fa-fw mr-2" aria-hidden="true"></i>Returns and refunds
             </a>
             <!-- Admin link: This link is used to display the admin link -->
             {% if user.is_staff %}

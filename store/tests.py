@@ -1,16 +1,85 @@
-from io import StringIO
+from io import BytesIO, StringIO
+from tempfile import TemporaryDirectory
 
 from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.db import IntegrityError, transaction
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from PIL import Image
 
 from category.models import Category
 from orders.models import Order, OrderProduct, Payment
 
-from .models import Product, ProductReview
+from .models import Product, ProductGallery, ProductReview
+
+
+class ProductGalleryTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        category = Category.objects.create(name='Clothing', slug='clothing')
+        cls.product = Product.objects.create(
+            category=category, product_name='Jeans', slug='jeans', price=20, stock=5,
+            images='photos/products/jeans.png',
+        )
+        cls.other_product = Product.objects.create(
+            category=category, product_name='Shirt', slug='shirt', price=10, stock=5,
+        )
+        cls.detail_url = reverse('store:product_detail', args=[cls.product.slug])
+
+    def test_gallery_keeps_main_photo_first_and_only_shows_this_products_photos(self):
+        front = ProductGallery.objects.create(product=self.product, image='store/products/front.png')
+        back = ProductGallery.objects.create(product=self.product, image='store/products/back.png')
+        unrelated = ProductGallery.objects.create(product=self.other_product, image='store/products/shirt.png')
+
+        response = self.client.get(self.detail_url)
+
+        self.assertEqual(response.context['gallery_images'], [self.product.images, front.image, back.image])
+        self.assertContains(response, f'href="{self.product.images.url}" data-gallery-main')
+        self.assertContains(response, 'data-gallery-thumb aria-current="true"', count=1)
+        self.assertContains(response, 'data-gallery-thumb', count=3)
+        self.assertNotContains(response, unrelated.image.url)
+        self.assertContains(response, 'js/product-gallery.js')
+
+    def test_single_or_missing_photo_does_not_render_thumbnail_navigation(self):
+        other_url = reverse('store:product_detail', args=[self.other_product.slug])
+        self.assertContains(self.client.get(other_url), 'atlas-product-no-image')
+        self.assertNotContains(self.client.get(self.detail_url), 'data-gallery-thumb')
+
+        photo = ProductGallery.objects.create(product=self.other_product, image='store/products/shirt.png')
+        response = self.client.get(other_url)
+        self.assertContains(response, f'href="{photo.image.url}" data-gallery-main')
+        self.assertNotContains(response, 'atlas-product-no-image')
+        self.assertNotContains(response, 'data-gallery-thumb')
+
+    def test_staff_can_upload_gallery_photo_from_product_edit_page(self):
+        admin = get_user_model().objects.create(
+            username='gallery-admin', email='gallery@example.com', is_staff=True, is_superuser=True,
+        )
+        self.client.force_login(admin)
+        url = reverse('admin:store_product_change', args=[self.product.pk])
+        self.assertContains(self.client.get(url), 'gallery_images-0-image')
+
+        with Image.new('RGB', (32, 24), 'blue') as image, BytesIO() as data:
+            image.save(data, format='PNG')
+            upload = SimpleUploadedFile('back.png', data.getvalue(), content_type='image/png')
+
+        with TemporaryDirectory() as media_root, self.settings(MEDIA_ROOT=media_root):
+            response = self.client.post(url, {
+                'product_name': self.product.product_name, 'slug': self.product.slug,
+                'price': self.product.price, 'stock': self.product.stock,
+                'category': self.product.category_id, 'is_available': 'on',
+                'gallery_images-TOTAL_FORMS': '1', 'gallery_images-INITIAL_FORMS': '0',
+                'gallery_images-0-image': upload,
+            })
+            self.assertEqual(response.status_code, 302)
+            photo = self.product.gallery_images.get()
+            self.assertTrue(photo.image.storage.exists(photo.image.name))
+            self.product.refresh_from_db()
+            self.assertEqual(self.product.images.name, 'photos/products/jeans.png')
+            self.assertContains(self.client.get(self.detail_url), f'href="{photo.image.url}" data-gallery-thumb')
 
 
 class ProductReviewTests(TestCase):
@@ -237,3 +306,30 @@ class SeedReviewsTests(TestCase):
     def test_seed_is_disabled_outside_development(self):
         with self.assertRaisesMessage(CommandError, 'Sample reviews can only be seeded in development.'):
             call_command('seed_reviews', stdout=StringIO())
+
+
+class LoadProductsTests(TestCase):
+    @override_settings(DEBUG=True)
+    def test_load_seeds_an_empty_catalog_without_resetting_stock_or_recopying_images(self):
+        with TemporaryDirectory() as media_root, self.settings(MEDIA_ROOT=media_root):
+            call_command('load_products', stdout=StringIO())
+            sample = Product.objects.get(slug='atx-jeans')
+            self.assertEqual(sample.category.slug, 'jeans')
+            self.assertEqual(sample.color_list, ['Indigo', 'Black'])
+            self.assertTrue(sample.images.storage.exists(sample.images.name))
+            image_name = sample.images.name
+            image_files = set(sample.images.storage.listdir('photos/products')[1])
+            self.assertEqual(len(image_files), Product.objects.count())
+            Product.objects.filter(pk=sample.pk).update(stock=1, price=81, is_available=False)
+
+            call_command('load_products', stdout=StringIO())
+
+            sample.refresh_from_db()
+            self.assertEqual((sample.stock, sample.price, sample.is_available), (1, 81, False))
+            self.assertEqual(sample.images.name, image_name)
+            self.assertEqual(set(sample.images.storage.listdir('photos/products')[1]), image_files)
+
+    @override_settings(DEBUG=False)
+    def test_loader_is_disabled_outside_development(self):
+        with self.assertRaisesMessage(CommandError, 'Sample products can only be loaded in development.'):
+            call_command('load_products', stdout=StringIO())

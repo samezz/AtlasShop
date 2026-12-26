@@ -10,11 +10,11 @@
     <div class="card">
       <div class="row no-gutters">
         <aside class="col-md-6">
-          <article class="gallery-wrap">
+          <article class="gallery-wrap atlas-product-gallery" data-product-gallery>
             <div class="img-big-wrap">
-              {% if product.images %}
-              <a href="{{ product.images.url }}">
-                <img src="{{ product.images.url }}" alt="{{ product.product_name }}">
+              {% if gallery_images %}
+              <a href="{{ gallery_images.0.url }}" data-gallery-main>
+                <img src="{{ gallery_images.0.url }}" alt="{{ product.product_name }} — photo 1 of {{ gallery_images|length }}">
               </a>
               {% else %}
               <span class="d-flex align-items-center justify-content-center p-5 text-muted atlas-product-no-image">
@@ -22,6 +22,16 @@
               </span>
               {% endif %}
             </div>
+            {% if gallery_images|length > 1 %}
+            <nav class="thumbs-wrap" aria-label="Product photos">
+              {% for image in gallery_images %}
+              <a class="item-thumb" href="{{ image.url }}" data-gallery-thumb{% if forloop.first %} aria-current="true"{% endif %}>
+                <img src="{{ image.url }}" width="60" height="60" loading="lazy"
+                     alt="{{ product.product_name }} — photo {{ forloop.counter }} of {{ gallery_images|length }}">
+              </a>
+              {% endfor %}
+            </nav>
+            {% endif %}
           </article>
         </aside>
         <main class="col-md-6 border-left">
@@ -161,5 +171,9 @@
 
   </div>
 </section>
+
+{% if gallery_images|length > 1 %}
+<script src="{% static 'js/product-gallery.js' %}" defer></script>
+{% endif %}
 
 {% endblock %}

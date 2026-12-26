@@ -16,34 +16,35 @@ from .payments import (
 )
 
 
+@never_cache
 @login_required(login_url='accounts:login')
 def order_complete(request):
     session_id = request.GET.get('session_id', '').strip()
     order_number = request.GET.get('order_number', '').strip()
+    orders = Order.objects.filter(user=request.user).select_related('payment')
     order = None
 
     if session_id:
-        order = Order.objects.filter(stripe_session_id=session_id, user=request.user).first()
-        try:
-            session = stripe_client().v1.checkout.sessions.retrieve(session_id)
-        except StripeError:
-            messages.error(request, 'We could not confirm this Stripe payment.')
-            return redirect('carts:checkout')
-        if session.payment_status != 'unpaid':
-            fulfill_stripe_session(session)
-            if order is None:
-                order = Order.objects.filter(stripe_session_id=session_id, user=request.user).first()
-        elif order is None:
-            messages.error(request, 'This Stripe payment is not complete yet.')
-            return redirect('carts:checkout')
+        order = orders.filter(stripe_session_id=session_id).first()
+        if order is not None and not order.is_ordered:
+            try:
+                session = stripe_client().v1.checkout.sessions.retrieve(session_id)
+            except StripeError:
+                messages.error(request, 'We could not confirm this Stripe payment.')
+                return redirect('carts:checkout')
+            if session.payment_status != 'unpaid':
+                fulfill_stripe_session(session)
+                order.refresh_from_db()
     elif order_number:
-        order = Order.objects.filter(order_number=order_number, user=request.user).first()
+        order = orders.filter(order_number=order_number).first()
 
     if order is None:
         messages.error(request, 'Order not found.')
         return redirect('store:store')
+    if not order.is_ordered:
+        messages.info(request, 'This order is not complete yet.')
+        return redirect('carts:checkout')
 
-    order = Order.objects.select_related('payment').get(pk=order.pk)
     request.session.pop('checkout_billing', None)
     return render(
         request,

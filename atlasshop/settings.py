@@ -1,6 +1,8 @@
 import os
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -30,16 +32,32 @@ def _env_bool(name, default=False):
 _load_dotenv(BASE_DIR / '.env')
 
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', '').strip()
+if not SECRET_KEY:
+    raise ImproperlyConfigured('Set DJANGO_SECRET_KEY in the environment or local .env file.')
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-6o-^v&*o+tl0n8s1_hp_)*b245shwqmopclh!c*yzy6-!g=2zd'
+DEBUG = _env_bool('DJANGO_DEBUG')
+ALLOWED_HOSTS = [
+    host.strip() for host in os.environ.get('DJANGO_ALLOWED_HOSTS', '').split(',') if host.strip()
+]
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+SECURE_SSL_REDIRECT = not DEBUG
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+# Apply HSTS to this host without assuming every subdomain uses HTTPS.
+SECURE_HSTS_SECONDS = 0 if DEBUG else 3600
+X_FRAME_OPTIONS = 'DENY'
 
-ALLOWED_HOSTS = []
+if _env_bool('DJANGO_TRUST_PROXY_HTTPS_HEADER'):
+    # Enable only when a trusted proxy strips and replaces this header.
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
+STAFF_IDLE_TIMEOUT_SECONDS = int(os.environ.get('DJANGO_STAFF_IDLE_TIMEOUT_SECONDS', '900'))
+if STAFF_IDLE_TIMEOUT_SECONDS < 1:
+    raise ImproperlyConfigured('DJANGO_STAFF_IDLE_TIMEOUT_SECONDS must be positive.')
+TRUSTED_LOGIN_PROXY_IPS = [
+    ip.strip() for ip in os.environ.get('DJANGO_TRUSTED_LOGIN_PROXY_IPS', '').split(',') if ip.strip()
+]
 
 
 # Application definition
@@ -67,9 +85,8 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'accounts.security.AccountSecurityMiddleware',
 ]
-
-X_FRAME_OPTIONS = 'SAMEORIGIN'
 
 ROOT_URLCONF = 'atlasshop.urls'
 
@@ -202,7 +219,8 @@ JAZZMIN_SETTINGS = {
     'changeform_format_overrides': {
         'category.category': 'collapsible',
     },
-    'related_modal_active': True,
+    # Use Django's regular related-object popups instead of iframe modals.
+    'related_modal_active': False,
     'custom_css': 'css/jazzmin-custom.css',
     'custom_js': 'js/jazzmin-custom.js',
 }
@@ -226,12 +244,12 @@ JAZZMIN_UI_TWEAKS = {
 _email_host_user = os.environ.get('EMAIL_HOST_USER', '')
 _email_host_password = os.environ.get('EMAIL_HOST_PASSWORD', '')
 
-if _email_host_user and _email_host_password:
+if not DEBUG or (_email_host_user and _email_host_password):
     MAILERS = {
         'default': {
             'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
             'OPTIONS': {
-                'host': os.environ.get('EMAIL_HOST', 'smtp.gmail.com'),
+                'host': os.environ.get('EMAIL_HOST', 'smtp.gmail.com' if _email_host_user else 'localhost'),
                 'port': int(os.environ.get('EMAIL_PORT', '587')),
                 'username': _email_host_user,
                 'password': _email_host_password,

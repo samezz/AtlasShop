@@ -16,13 +16,10 @@ from orders.payments import (
 from store.inventory import InsufficientStock, stock_errors
 from store.models import Product
 
-from .models import Cart, CartItem
+from .models import CartItem
 from .services import get_cart, get_or_create_cart
 
-# _cart_items: This function is used to get the cart items from the database
-# It filters the cart items by the cart object, the is_active field, and the product is_available field
-# It selects the product and the product category
-# It orders the cart items by the id
+
 def _cart_items(cart):
     return (
         CartItem.objects.filter(cart=cart, is_active=True, product__is_available=True)
@@ -30,36 +27,11 @@ def _cart_items(cart):
         .order_by('id')
     )
 
-# cart: This view is used to display the cart page
-# It gets the cart object from the database
-# It gets the cart items from the database
-# It calculates the total and the quantity of the cart items
-# It returns the cart page with the cart items, the total, the quantity, and the grand total
+
 def cart(request):
-    cart_items = []
-    total = 0
-    quantity = 0
-    tax = 0
-    grand_total = 0
-
-    try:
-        cart_obj = get_cart(request)
-        if cart_obj is None:
-            raise Cart.DoesNotExist
-        cart_items = list(_cart_items(cart_obj))
-        # Calculate the total and the quantity of the cart items
-        for item in cart_items:
-            # Calculate the sub total of the cart item
-            total += item.sub_total()
-            # Calculate the quantity of the cart item
-            quantity += item.quantity
-    except Cart.DoesNotExist:
-        # If the cart object is not found, pass
-        pass
-
+    cart_obj = get_cart(request)
+    cart_items = list(_cart_items(cart_obj)) if cart_obj is not None else []
     total, quantity, tax, grand_total = _cart_totals(cart_items)
-
-    # Return the cart page with the cart items, the total, the quantity, and the grand total
     return render(
         request,
         'store/cart.html',
@@ -71,6 +43,7 @@ def cart(request):
             'grand_total': grand_total,
         },
     )
+
 
 def _chosen_option(posted_value, options):
     posted_value = (posted_value or '').strip()
@@ -228,11 +201,11 @@ def _default_billing(request):
         'last_name': (user.last_name or '').strip(),
         'email': (user.email or '').strip(),
         'phone': (user.phone_number or '').strip(),
-        'address_line_1': '',
-        'address_line_2': '',
-        'country': '',
-        'state': '',
-        'city': '',
+        'address_line_1': user.address_line_1.strip(),
+        'address_line_2': user.address_line_2.strip(),
+        'country': user.country.strip(),
+        'state': user.state.strip(),
+        'city': user.city.strip(),
         'order_note': '',
         'payment_method': 'cash_on_delivery',
     }
@@ -256,7 +229,7 @@ def _billing_from_mapping(source, fallback=None):
         'city',
         'order_note',
     ):
-        billing[field] = (source.get(field) or fallback.get(field) or '').strip()
+        billing[field] = (source.get(field, fallback.get(field, '')) or '').strip()
     billing['payment_method'] = payment_method
     return billing
 

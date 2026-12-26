@@ -134,3 +134,16 @@ class ProductReview(models.Model):
 
     def __str__(self):
         return f'{self.product} review ({self.rating}/5)'
+
+
+class ProductGallery(models.Model):
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='gallery_images')
+    image = models.ImageField(upload_to='store/products', max_length=255)
+
+    class Meta:
+        verbose_name = 'product gallery'
+        verbose_name_plural = 'product gallery'
+        ordering = ('pk',)
+
+    def __str__(self):
+        return str(self.product)

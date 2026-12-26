@@ -4,7 +4,27 @@ from django.utils.html import format_html
 
 from orders.models import with_units_sold
 
-from .models import Product, ProductReview, Variation
+from .models import Product, ProductGallery, ProductReview, Variation
+
+
+class GalleryPhotoPreview:
+    @admin.display(description='Preview')
+    def photo_preview(self, obj):
+        if not obj.image:
+            return '—'
+        return format_html(
+            '<img src="{}" alt="Gallery photo" width="64" height="48" style="object-fit:contain">',
+            obj.image.url,
+        )
+
+
+class ProductGalleryInline(GalleryPhotoPreview, admin.TabularInline):
+    model = ProductGallery
+    verbose_name = 'gallery photo'
+    verbose_name_plural = 'gallery photos'
+    fields = ('image', 'photo_preview')
+    readonly_fields = ('photo_preview',)
+    extra = 1
 
 
 class ProductAdmin(admin.ModelAdmin):
@@ -26,6 +46,7 @@ class ProductAdmin(admin.ModelAdmin):
     list_editable = ('is_available',)
     list_display_links = ('image_thumb', 'product_name',)
     prepopulated_fields = {'slug': ('product_name',)}
+    inlines = (ProductGalleryInline,)
 
     def get_queryset(self, request):
         return with_units_sold(super().get_queryset(request))
@@ -114,3 +135,12 @@ class ProductReviewAdmin(admin.ModelAdmin):
 # Register your models here. We pass the Product model and the ProductAdmin class to the register function.
 admin.site.register(Product, ProductAdmin)
 admin.site.register(Variation, VariationAdmin)
+
+
+@admin.register(ProductGallery)
+class ProductGalleryAdmin(GalleryPhotoPreview, admin.ModelAdmin):
+    list_display = ('product', 'photo_preview')
+    list_filter = ('product',)
+    search_fields = ('product__product_name',)
+    list_display_links = ('product', 'photo_preview')
+    list_select_related = ('product',)

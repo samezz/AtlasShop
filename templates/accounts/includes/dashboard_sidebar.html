@@ -1,9 +1,8 @@
 <ul class="list-group atlas-dashboard-nav">
   <a class="list-group-item {% if dashboard_section == 'orders' %}active{% endif %}" href="{% url 'accounts:dashboard' %}">My order history</a>
   <a class="list-group-item {% if dashboard_section == 'transactions' %}active{% endif %}" href="{% url 'accounts:transactions' %}">Transactions</a>
-  <a class="list-group-item {% if dashboard_section == 'returns' %}active{% endif %}" href="{% url 'accounts:returns' %}">Return and refunds</a>
+  <a class="list-group-item {% if dashboard_section == 'returns' %}active{% endif %}" href="{% url 'accounts:returns' %}">Returns and refunds</a>
   <a class="list-group-item {% if dashboard_section == 'settings' %}active{% endif %}" href="{% url 'accounts:settings' %}">Settings</a>
-  <a class="list-group-item {% if dashboard_section == 'selling' %}active{% endif %}" href="{% url 'accounts:selling_items' %}">My Selling Items</a>
   <a class="list-group-item {% if dashboard_section == 'received' %}active{% endif %}" href="{% url 'accounts:received_orders' %}">Received orders</a>
 </ul>
 <br>

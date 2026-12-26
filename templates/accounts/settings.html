@@ -5,10 +5,21 @@
     <strong>Account details</strong>
   </header>
   <div class="card-body">
-    <form method="post" novalidate>
+    <form method="post" enctype="multipart/form-data" novalidate>
       {% csrf_token %}
       <input type="hidden" name="form_type" value="profile">
       {% include 'accounts/includes/field_errors.html' with errors=profile_form.non_field_errors %}
+      <div class="form-group">
+        {{ profile_form.profile_picture.label_tag }}
+        <div class="d-flex flex-wrap align-items-center">
+          {% if user.profile_picture %}
+          <img src="{{ user.profile_picture.url }}" class="atlas-profile-avatar mr-3 mb-2" width="56" height="56" alt="">
+          {% endif %}
+          <div>{{ profile_form.profile_picture }}</div>
+        </div>
+        <small class="form-text text-muted">JPEG, PNG, or WebP up to 5 MB.</small>
+        {% include 'accounts/includes/field_errors.html' with errors=profile_form.profile_picture.errors %}
+      </div>
       <div class="row">
         <div class="col-md-6 form-group">
           <label for="id_first_name">First name</label>
@@ -28,14 +39,45 @@
       </div>
       <div class="form-group">
         <label for="id_email">Email</label>
-        {{ profile_form.email }}
-        {% include 'accounts/includes/field_errors.html' with errors=profile_form.email.errors %}
+        <input type="email" class="form-control" id="id_email" value="{{ user.email }}" readonly aria-describedby="login-email-hint">
+        <small id="login-email-hint" class="form-text text-muted">This email is used to sign in and reset your password.</small>
       </div>
       <div class="form-group">
         <label for="id_phone_number">Phone</label>
         {{ profile_form.phone_number }}
         {% include 'accounts/includes/field_errors.html' with errors=profile_form.phone_number.errors %}
       </div>
+      <fieldset class="mt-4">
+        <legend class="h6">Saved billing address</legend>
+        <p class="text-muted small">These optional details will fill in at checkout. You can change them for any order.</p>
+        <div class="form-group">
+          <label for="id_address_line_1">Street address</label>
+          {{ profile_form.address_line_1 }}
+          {% include 'accounts/includes/field_errors.html' with errors=profile_form.address_line_1.errors %}
+        </div>
+        <div class="form-group">
+          <label for="id_address_line_2">Apartment, suite, etc. (optional)</label>
+          {{ profile_form.address_line_2 }}
+          {% include 'accounts/includes/field_errors.html' with errors=profile_form.address_line_2.errors %}
+        </div>
+        <div class="row">
+          <div class="col-md-4 form-group">
+            {{ profile_form.city.label_tag }}
+            {{ profile_form.city }}
+            {% include 'accounts/includes/field_errors.html' with errors=profile_form.city.errors %}
+          </div>
+          <div class="col-md-4 form-group">
+            <label for="id_state">State or region</label>
+            {{ profile_form.state }}
+            {% include 'accounts/includes/field_errors.html' with errors=profile_form.state.errors %}
+          </div>
+          <div class="col-md-4 form-group">
+            {{ profile_form.country.label_tag }}
+            {{ profile_form.country }}
+            {% include 'accounts/includes/field_errors.html' with errors=profile_form.country.errors %}
+          </div>
+        </div>
+      </fieldset>
       <button type="submit" class="btn btn-atlas-primary">Save details</button>
     </form>
   </div>
