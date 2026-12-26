@@ -1,0 +1,49 @@
+{% load static %}
+
+
+
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="pragma" content="no-cache" />
+<meta http-equiv="cache-control" content="max-age=604800" />
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+<title>AtlasShop | Online Shopping</title>
+
+<link href="{% static 'images/atlasshop-icon.jpg' %}" rel="shortcut icon" type="image/jpeg">
+
+<link href="{% static 'css/bootstrap.css' %}" rel="stylesheet" type="text/css"/>
+
+<!-- Font awesome 5 -->
+<link href="{% static 'fonts/fontawesome/css/all.min.css' %}" type="text/css" rel="stylesheet">
+
+<!-- custom style -->
+<link href="{% static 'css/ui.css' %}" rel="stylesheet" type="text/css"/>
+<link href="{% static 'css/atlasshop-nav.css' %}" rel="stylesheet" type="text/css"/>
+<link href="{% static 'css/atlas-store.css' %}" rel="stylesheet" type="text/css"/>
+<link href="{% static 'css/responsive.css' %}" rel="stylesheet" media="only screen and (max-width: 1200px)" />
+
+</head>
+<body class="atlas-shop">
+
+<!-- navbar block -->
+{% include 'includes/navbar.html' %}
+
+<!-- content block -->
+{% block content %}
+
+
+{% endblock %}
+
+<!-- footer block -->
+{% include 'includes/footer.html' %}
+
+<script src="{% static 'js/jquery-2.0.0.min.js' %}"></script>
+<script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'js/script.js' %}"></script>
+<script src="{% static 'js/atlasshop-nav.js' %}?v=3"></script>
+
+</body>
+</html>

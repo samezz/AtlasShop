@@ -1,0 +1,148 @@
+{% load static %}
+
+
+{% block navbar %}
+
+<header class="atlas-header section-header">
+  <div class="atlas-promo d-none d-md-block">
+    <div class="container">
+      <span><strong>AtlasShop</strong> — Free delivery on your first order · Support 24/7</span>
+    </div>
+  </div>
+
+  <nav class="navbar navbar-expand-lg atlas-navbar">
+    <div class="container align-items-center">
+      <a class="navbar-brand" href="{% url 'home' %}">
+        <img src="{% static 'images/atlasshop-wordmark-dark.png' %}" alt="AtlasShop">
+      </a>
+
+      <button class="navbar-toggler navbar-toggler-atlas" type="button" data-toggle="collapse" data-target="#atlasNav"
+        aria-controls="atlasNav" aria-expanded="false" aria-label="Toggle navigation">
+        <i class="fas fa-bars"></i>
+      </button>
+
+      <div class="collapse navbar-collapse" id="atlasNav">
+        <form class="atlas-search-form" action="{% url 'store:store' %}" method="get" role="search">
+          <div class="atlas-search-wrap">
+            <div class="dropdown atlas-category-dropdown" data-atlas-category-dropdown>
+              <button class="category-toggle dropdown-toggle" type="button" id="atlasCategoryToggle"
+                aria-haspopup="true" aria-expanded="false" aria-controls="atlasCategoryMenu">
+                <img src="{% static 'images/icons/Categories.png' %}" alt="" class="atlas-category-icon" width="20" height="20">
+                <span class="label">Categories</span>
+              </button>
+              <div class="dropdown-menu" id="atlasCategoryMenu">
+                {% for cat in nav_categories %}
+                <a class="dropdown-item" href="{% url 'category:detail' cat.slug %}">{{ cat.name }}</a>
+                {% empty %}
+                <span class="dropdown-item-text text-muted">No categories yet</span>
+                {% endfor %}
+              </div>
+            </div>
+            <input type="search" class="form-control" name="q" placeholder="Search products, brands, and more…"
+              aria-label="Search" value="{{ request.GET.q }}">
+            <button class="btn-search" type="submit" aria-label="Search">
+              <i class="fa fa-search"></i>
+            </button>
+          </div>
+        </form>
+
+        <ul class="navbar-nav atlas-nav-links d-none d-lg-flex ml-lg-2">
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'home' %}">Home</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'store:store' %}">Store</a>
+          </li>
+        </ul>
+
+        <div class="atlas-actions ml-lg-auto mt-3 mt-lg-0">
+          <a href="#" class="atlas-action-btn" title="Cart (coming soon)" aria-disabled="true">
+            <i class="fa fa-shopping-cart"></i>
+            <span class="badge badge-danger notify">0</span>
+          </a>
+        </div>
+
+        <div class="dropdown atlas-account-dropdown ml-lg-2 mt-3 mt-lg-0">
+          {% if user.is_authenticated %}
+          <button class="atlas-account-toggle dropdown-toggle" type="button" data-toggle="dropdown"
+            data-boundary="viewport" aria-haspopup="true" aria-expanded="false">
+            <i class="far fa-user-circle atlas-account-icon" aria-hidden="true"></i>
+            <span class="atlas-account-greeting">Hello {{ user.first_name|default:"there" }}</span>
+          </button>
+          <div class="dropdown-menu dropdown-menu-right atlas-account-menu">
+            <h6 class="dropdown-header text-truncate">{{ user.get_full_name|default:user.email }}</h6>
+            <a class="dropdown-item" href="{% url 'accounts:dashboard' %}">
+              <i class="fas fa-user fa-fw mr-2" aria-hidden="true"></i>My account
+            </a>
+            {% if user.is_staff %}
+            <a class="dropdown-item" href="{% url 'admin:index' %}">
+              <i class="fas fa-cog fa-fw mr-2" aria-hidden="true"></i>Admin
+            </a>
+            {% endif %}
+            <div class="dropdown-divider"></div>
+            <a class="dropdown-item text-danger" href="{% url 'accounts:logout' %}">
+              <i class="fas fa-sign-out-alt fa-fw mr-2" aria-hidden="true"></i>Sign out
+            </a>
+          </div>
+          {% else %}
+          <button class="atlas-account-toggle dropdown-toggle" type="button" data-toggle="dropdown"
+            data-boundary="viewport" aria-haspopup="true" aria-expanded="false">
+            <i class="far fa-user-circle atlas-account-icon" aria-hidden="true"></i>
+            <span class="atlas-account-greeting">Account</span>
+          </button>
+          <div class="dropdown-menu dropdown-menu-right atlas-account-menu">
+            <a class="dropdown-item" href="{% url 'accounts:login' %}">
+              <i class="fas fa-sign-in-alt fa-fw mr-2" aria-hidden="true"></i>Sign in
+            </a>
+            <a class="dropdown-item" href="{% url 'accounts:register' %}">
+              <i class="fas fa-user-plus fa-fw mr-2" aria-hidden="true"></i>Create account
+            </a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="atlas-subnav d-none d-lg-block">
+    <div class="container">
+      <ul class="nav">
+        <li class="nav-item">
+          <a class="nav-link {% if not active_category_slug %}is-active{% endif %}" href="{% url 'store:store' %}">All</a>
+        </li>
+        {% for cat in nav_categories|slice:":8" %}
+        <li class="nav-item">
+          <a class="nav-link {% if active_category_slug == cat.slug %}is-active{% endif %}"
+            href="{% url 'category:detail' cat.slug %}">{{ cat.name }}</a>
+        </li>
+        {% empty %}
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'category:store' %}">Browse store</a>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="atlas-subnav-mobile d-lg-none">
+    <div class="atlas-pill-scroll">
+      <a class="atlas-pill {% if not active_category_slug %}is-active{% endif %}" href="{% url 'store:store' %}">All</a>
+      {% for cat in nav_categories %}
+      <a class="atlas-pill {% if active_category_slug == cat.slug %}is-active{% endif %}"
+        href="{% url 'category:detail' cat.slug %}">{{ cat.name }}</a>
+      {% empty %}
+      <a class="atlas-pill" href="{% url 'category:store' %}">Store</a>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% if messages %}
+  <div class="atlas-flash-wrap" aria-live="polite">
+    {% for message in messages %}
+    <div class="alert atlas-flash-alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} text-center mb-0" role="alert">{{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</header>
+
+{% endblock %}

@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<section class="section-pagetop atlas-store-hero">
+  <div class="container">
+    <h2 class="title-page">Our store</h2>
+    {% if search_query %}
+    <p class="text-white-50 mb-0">Search: “{{ search_query }}”</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section-content padding-y atlas-store-page">
+  <div class="container">
+
+    <div class="row">
+      <aside class="col-md-3">
+        <div class="card">
+          <article class="filter-group">
+            <header class="card-header">
+              <a href="#" data-toggle="collapse" data-target="#collapse_categories" aria-expanded="true">
+                <i class="icon-control fa fa-chevron-down"></i>
+                <h6 class="title">Categories</h6>
+              </a>
+            </header>
+            <div class="filter-content collapse show" id="collapse_categories">
+              <div class="card-body">
+                <ul class="list-menu">
+                  <li>
+                    <a href="{% url 'store:store' %}{% if search_query %}?q={{ search_query|urlencode }}{% endif %}"
+                      class="{% if not active_category_slug %}font-weight-bold{% endif %}">All products</a>
+                  </li>
+                  {% for cat in categories %}
+                  <li>
+                    <a href="{% url 'store:store' %}?category={{ cat.slug }}{% if search_query %}&amp;q={{ search_query|urlencode }}{% endif %}"
+                      class="{% if active_category_slug == cat.slug %}font-weight-bold{% endif %}">{{ cat.name }}</a>
+                  </li>
+                  {% endfor %}
+                </ul>
+              </div>
+            </div>
+          </article>
+
+          <article class="filter-group">
+            <header class="card-header">
+              <a href="#" data-toggle="collapse" data-target="#collapse_price" aria-expanded="true">
+                <i class="icon-control fa fa-chevron-down"></i>
+                <h6 class="title">Price range</h6>
+              </a>
+            </header>
+            <div class="filter-content collapse show" id="collapse_price">
+              <form method="get" action="{% url 'store:store' %}" class="card-body">
+                {% if search_query %}<input type="hidden" name="q" value="{{ search_query }}">{% endif %}
+                {% if active_category_slug %}<input type="hidden" name="category" value="{{ active_category_slug }}">{% endif %}
+                <div class="form-row">
+                  <div class="form-group col-md-6">
+                    <label for="min_price">Min</label>
+                    <select id="min_price" name="min_price" class="form-control">
+                      <option value="">Any</option>
+                      <option value="0" {% if min_price == '0' %}selected{% endif %}>$0</option>
+                      <option value="50" {% if min_price == '50' %}selected{% endif %}>$50</option>
+                      <option value="100" {% if min_price == '100' %}selected{% endif %}>$100</option>
+                      <option value="150" {% if min_price == '150' %}selected{% endif %}>$150</option>
+                    </select>
+                  </div>
+                  <div class="form-group col-md-6">
+                    <label for="max_price">Max</label>
+                    <select id="max_price" name="max_price" class="form-control">
+                      <option value="">Any</option>
+                      <option value="100" {% if max_price == '100' %}selected{% endif %}>$100</option>
+                      <option value="150" {% if max_price == '150' %}selected{% endif %}>$150</option>
+                      <option value="200" {% if max_price == '200' %}selected{% endif %}>$200</option>
+                      <option value="500" {% if max_price == '500' %}selected{% endif %}>$500</option>
+                    </select>
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-block btn-atlas-primary">Apply</button>
+              </form>
+            </div>
+          </article>
+        </div>
+      </aside>
+
+      <main class="col-md-9">
+        <header class="border-bottom mb-4 pb-3">
+          <div class="form-inline">
+            <span class="mr-md-auto">
+              {{ product_count }} item{{ product_count|pluralize }} found
+            </span>
+            {% if search_query or active_category_slug or min_price or max_price %}
+            <a href="{% url 'store:store' %}" class="btn btn-sm btn-outline-secondary">Clear filters</a>
+            {% endif %}
+          </div>
+        </header>
+
+        <div class="row">
+          {% for product in products %}
+          <div class="col-md-4 mb-4">
+            <figure class="card card-product-grid h-100">
+              <div class="img-wrap">
+                <a href="{% url 'store:product_detail' product.slug %}">
+                  {% if product.images %}
+                  <img src="{{ product.images.url }}" alt="{{ product.product_name }}">
+                  {% else %}
+                  <span class="atlas-product-no-image d-flex align-items-center justify-content-center w-100"><i
+                      class="fas fa-image"></i></span>
+                  {% endif %}
+                </a>
+              </div>
+              <figcaption class="info-wrap">
+                <div class="fix-height">
+                  <a href="{% url 'store:product_detail' product.slug %}" class="title">{{ product.product_name }}</a>
+                  <p class="text-muted small mb-1">{{ product.category.name }}</p>
+                  <div class="price-wrap mt-2">
+                    <span class="price">${{ product.price }}</span>
+                  </div>
+                </div>
+                <a href="#" class="btn btn-block btn-atlas-primary" tabindex="-1" aria-disabled="true">Add to cart</a>
+              </figcaption>
+            </figure>
+          </div>
+          {% empty %}
+          <div class="col-12">
+            <p class="text-muted">No products match your filters.</p>
+          </div>
+          {% endfor %}
+        </div>
+
+        {% if products.paginator.num_pages > 1 %}
+        <nav class="mt-4" aria-label="Store pages">
+          <ul class="pagination justify-content-center">
+            {% if products.has_previous %}
+            <li class="page-item">
+              <a class="page-link"
+                href="?page={{ products.previous_page_number }}{% if search_query %}&amp;q={{ search_query|urlencode }}{% endif %}{% if active_category_slug %}&amp;category={{ active_category_slug }}{% endif %}{% if min_price %}&amp;min_price={{ min_price }}{% endif %}{% if max_price %}&amp;max_price={{ max_price }}{% endif %}">Previous</a>
+            </li>
+            {% else %}
+            <li class="page-item disabled"><span class="page-link">Previous</span></li>
+            {% endif %}
+
+            {% for num in products.paginator.page_range %}
+            <li class="page-item {% if products.number == num %}active{% endif %}">
+              <a class="page-link"
+                href="?page={{ num }}{% if search_query %}&amp;q={{ search_query|urlencode }}{% endif %}{% if active_category_slug %}&amp;category={{ active_category_slug }}{% endif %}{% if min_price %}&amp;min_price={{ min_price }}{% endif %}{% if max_price %}&amp;max_price={{ max_price }}{% endif %}">{{ num }}</a>
+            </li>
+            {% endfor %}
+
+            {% if products.has_next %}
+            <li class="page-item">
+              <a class="page-link"
+                href="?page={{ products.next_page_number }}{% if search_query %}&amp;q={{ search_query|urlencode }}{% endif %}{% if active_category_slug %}&amp;category={{ active_category_slug }}{% endif %}{% if min_price %}&amp;min_price={{ min_price }}{% endif %}{% if max_price %}&amp;max_price={{ max_price }}{% endif %}">Next</a>
+            </li>
+            {% else %}
+            <li class="page-item disabled"><span class="page-link">Next</span></li>
+            {% endif %}
+          </ul>
+        </nav>
+        {% endif %}
+      </main>
+    </div>
+
+  </div>
+</section>
+
+{% endblock %}

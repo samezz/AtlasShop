@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="atlas-page py-4 atlas-store-page">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb atlas-breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'store:store' %}">Store</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ category.name }}</li>
+      </ol>
+    </nav>
+    <header class="atlas-category-header mb-4">
+      {% if category.cat_image %}
+      <img src="{{ category.cat_image.url }}" alt="{{ category.name }}" class="atlas-category-hero-img">
+      {% endif %}
+      <div>
+        <h1 class="atlas-page-title">{{ category.name }}</h1>
+        {% if category.description %}
+        <p class="text-muted mb-0">{{ category.description }}</p>
+        {% endif %}
+      </div>
+    </header>
+
+    {% if product_count %}
+    <p class="text-muted small">{{ product_count }} product{{ product_count|pluralize }}</p>
+    {% endif %}
+
+    <div class="row">
+      {% for product in products %}
+        {% include 'includes/product_card.html' %}
+      {% empty %}
+        <div class="col-12">
+          <p class="text-muted mb-0">No products in this category yet.</p>
+        </div>
+      {% endfor %}
+    </div>
+
+    {% if products.paginator.num_pages > 1 %}
+    <nav class="mt-4" aria-label="Category pages">
+      <ul class="pagination justify-content-center">
+        {% if products.has_previous %}
+        <li class="page-item">
+          <a class="page-link" href="?page={{ products.previous_page_number }}">Previous</a>
+        </li>
+        {% else %}
+        <li class="page-item disabled"><span class="page-link">Previous</span></li>
+        {% endif %}
+
+        {% for num in products.paginator.page_range %}
+        <li class="page-item {% if products.number == num %}active{% endif %}">
+          <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+        </li>
+        {% endfor %}
+
+        {% if products.has_next %}
+        <li class="page-item">
+          <a class="page-link" href="?page={{ products.next_page_number }}">Next</a>
+        </li>
+        {% else %}
+        <li class="page-item disabled"><span class="page-link">Next</span></li>
+        {% endif %}
+      </ul>
+    </nav>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

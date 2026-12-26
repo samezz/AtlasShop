@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<section class="section-content padding-y bg atlas-store-page">
+  <div class="container">
+
+    <!-- ============================ COMPONENT 1 ================================= -->
+    <div class="card">
+      <div class="row no-gutters">
+        <aside class="col-md-6">
+          <article class="gallery-wrap">
+            <div class="img-big-wrap">
+              {% if product.images %}
+              <a href="{{ product.images.url }}">
+                <img src="{{ product.images.url }}" alt="{{ product.product_name }}">
+              </a>
+              {% else %}
+              <span class="d-flex align-items-center justify-content-center p-5 text-muted atlas-product-no-image">
+                <i class="fas fa-image fa-3x" aria-hidden="true"></i>
+              </span>
+              {% endif %}
+            </div>
+          </article>
+        </aside>
+        <main class="col-md-6 border-left">
+          <article class="content-body">
+
+            <p class="text-muted small mb-1">
+              <a href="{% url 'category:detail' product.category.slug %}">{{ product.category.name }}</a>
+            </p>
+            <h2 class="title">{{ product.product_name }}</h2>
+
+            <div class="mb-3">
+              <var class="price h4">${{ product.price }}</var>
+            </div>
+
+            {% if product.description %}
+            <p>{{ product.description }}</p>
+            {% else %}
+            <p class="text-muted">No description for this product yet.</p>
+            {% endif %}
+
+            <p class="small">
+              {% if product.stock > 0 %}
+              <span class="text-success">In stock — {{ product.stock }} available</span>
+              {% else %}
+              <span class="text-danger">Out of stock</span>
+              {% endif %}
+            </p>
+
+            {% if product.color_list %}
+            <hr>
+            <div class="row">
+              <div class="item-option-select">
+                <h6>Choose color</h6>
+                <div class="btn-group btn-group-sm btn-group-toggle" data-toggle="buttons">
+                  {% for color in product.color_list %}
+                  <label class="btn btn-light{% if forloop.first %} active{% endif %}">
+                    <input type="radio" name="radio_color" autocomplete="off"{% if forloop.first %} checked{% endif %}>
+                    {{ color }}
+                  </label>
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+            {% endif %}
+            {% if product.size_list %}
+            <div class="row">
+              <div class="item-option-select">
+                <h6>Select size</h6>
+                <div class="btn-group btn-group-sm btn-group-toggle" data-toggle="buttons">
+                  {% for size in product.size_list %}
+                  <label class="btn btn-light{% if forloop.first %} active{% endif %}">
+                    <input type="radio" name="radio_size" autocomplete="off"{% if forloop.first %} checked{% endif %}>
+                    {{ size }}
+                  </label>
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+            {% endif %}
+            <hr>
+            <a href="#" class="btn btn-primary" title="Cart coming soon" aria-disabled="true">
+              <span class="text">Add to cart</span>
+              <i class="fas fa-shopping-cart"></i>
+            </a>
+            <a href="{% url 'store:store' %}?category={{ product.category.slug }}" class="btn btn-outline-secondary ml-2">
+              Back to store
+            </a>
+          </article>
+        </main>
+      </div>
+    </div>
+    <!-- ============================ COMPONENT 1 END .// ================================= -->
+
+    <br>
+
+    <div class="row">
+      <div class="col-md-9">
+        <header class="section-heading">
+          <h3>Customer reviews</h3>
+        </header>
+
+        {% comment %}No Review model yet — placeholder when you add one later.{% endcomment %}
+        <p class="text-muted">No reviews yet. Be the first to share your thoughts.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+{% endblock %}

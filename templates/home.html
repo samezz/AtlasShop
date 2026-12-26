@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<section class="atlas-hero" aria-label="Promotions">
+  <div id="atlasHeroCarousel" class="carousel slide carousel-fade atlas-hero-carousel" data-ride="carousel"
+    data-interval="10000" data-pause="hover" data-wrap="true">
+    {% if hero_banners|length > 1 %}
+    <ol class="carousel-indicators">
+      {% for banner in hero_banners %}
+      <li data-target="#atlasHeroCarousel" data-slide-to="{{ forloop.counter0 }}"
+        {% if forloop.first %}class="active"{% endif %}></li>
+      {% endfor %}
+    </ol>
+    {% endif %}
+    <div class="carousel-inner">
+      {% for banner in hero_banners %}
+      <div class="carousel-item{% if forloop.first %} active{% endif %}">
+        <img src="{% static banner %}" class="d-block w-100" alt="AtlasShop promotion {{ forloop.counter }}">
+      </div>
+      {% empty %}
+      <div class="carousel-item active">
+        <img src="{% static 'images/banners/1.jpg' %}" class="d-block w-100" alt="AtlasShop promotions">
+      </div>
+      {% endfor %}
+    </div>
+    {% if hero_banners|length > 1 %}
+    <a class="carousel-control-prev" href="#atlasHeroCarousel" role="button" data-slide="prev">
+      <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+      <span class="sr-only">Previous slide</span>
+    </a>
+    <a class="carousel-control-next" href="#atlasHeroCarousel" role="button" data-slide="next">
+      <span class="carousel-control-next-icon" aria-hidden="true"></span>
+      <span class="sr-only">Next slide</span>
+    </a>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section-name padding-y-sm">
+  <div class="container">
+    <header class="section-heading atlas-home-products-header">
+      <a href="{% url 'store:store' %}" class="btn btn-atlas-primary float-right">See all{% if product_count %} ({{ product_count }}){% endif %}</a>
+      <h3 class="section-title">Popular products</h3>
+    </header>
+
+
+    <!-- Display the products in a row -->
+    <div class="row">
+      {% for product in products %}
+        {% include 'includes/product_card.html' %}
+      {% empty %}
+        <div class="col-12">
+          <p class="text-muted">No products yet. Add some in the admin or run <code>python manage.py load_products</code>.</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,130 @@
+/* Store & catalog — Atlas Rail indigo palette */
+
+body.atlas-shop .atlas-store-hero {
+  background: linear-gradient(105deg, var(--atlas-nav-bg) 0%, var(--atlas-nav-bg-end) 100%);
+  padding: 2.5rem 0;
+  margin-bottom: 0;
+}
+
+body.atlas-shop .atlas-store-hero .title-page {
+  color: #fff;
+  font-weight: 700;
+  margin-bottom: 0;
+}
+
+body.atlas-shop .atlas-store-page {
+  background-color: #f8fafc;
+}
+
+body.atlas-shop .atlas-store-page .filter-group .card-header {
+  background: #f1f5f9;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+body.atlas-shop .atlas-store-page .filter-group .card-header a {
+  color: #1e1b4b;
+}
+
+body.atlas-shop .atlas-store-page .filter-group .title {
+  color: #1e1b4b;
+  font-weight: 600;
+}
+
+body.atlas-shop .atlas-store-page .list-menu a {
+  color: #475569;
+}
+
+body.atlas-shop .atlas-store-page .list-menu a:hover,
+body.atlas-shop .atlas-store-page .list-menu a.font-weight-bold {
+  color: var(--atlas-primary);
+}
+
+body.atlas-shop .atlas-store-page [class*='card-product'] a.title {
+  color: #1e293b;
+}
+
+body.atlas-shop .atlas-store-page [class*='card-product'] a.title:hover {
+  color: var(--atlas-primary);
+}
+
+body.atlas-shop .atlas-store-page [class*='card-product'] .price {
+  color: var(--atlas-primary);
+  font-weight: 700;
+}
+
+body.atlas-shop .atlas-store-page .card-product-grid {
+  border: 1px solid #e2e8f0;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+body.atlas-shop .atlas-store-page .card-product-grid:hover {
+  box-shadow: 0 12px 32px rgba(79, 70, 229, 0.12);
+  transform: translateY(-2px);
+}
+
+body.atlas-shop .atlas-store-page .btn-primary {
+  background-color: var(--atlas-primary);
+  border-color: var(--atlas-primary);
+}
+
+body.atlas-shop .atlas-store-page .btn-primary:hover,
+body.atlas-shop .atlas-store-page .btn-primary:focus {
+  background-color: var(--atlas-primary-hover);
+  border-color: var(--atlas-primary-hover);
+}
+
+body.atlas-shop .atlas-store-page .btn-outline-secondary {
+  color: #475569;
+  border-color: #cbd5e1;
+}
+
+body.atlas-shop .atlas-store-page .btn-outline-secondary:hover {
+  background: #f1f5f9;
+  border-color: var(--atlas-primary);
+  color: var(--atlas-primary);
+}
+
+body.atlas-shop .atlas-store-page .page-item.active .page-link {
+  background-color: var(--atlas-primary);
+  border-color: var(--atlas-primary);
+  color: #fff;
+}
+
+body.atlas-shop .atlas-store-page .page-item.active .page-link:hover,
+body.atlas-shop .atlas-store-page .page-item.active .page-link:focus {
+  color: #fff;
+  background-color: var(--atlas-primary-hover);
+  border-color: var(--atlas-primary-hover);
+}
+
+body.atlas-shop .atlas-store-page .page-link {
+  color: var(--atlas-primary);
+}
+
+body.atlas-shop .atlas-store-page .page-link:hover {
+  color: var(--atlas-primary-hover);
+}
+
+body.atlas-shop .atlas-page .atlas-page-title,
+body.atlas-shop .section-name .section-title {
+  color: #1e1b4b;
+}
+
+body.atlas-shop .card-product-grid .price,
+body.atlas-shop .atlas-home-products-header .btn-outline-primary {
+  color: var(--atlas-primary);
+  border-color: var(--atlas-primary);
+}
+
+body.atlas-shop .card-product-grid a.title:hover {
+  color: var(--atlas-primary);
+}
+
+body.atlas-shop .card-product-grid .price,
+body.atlas-shop .text-atlas-price {
+  color: var(--atlas-primary);
+  font-weight: 600;
+}

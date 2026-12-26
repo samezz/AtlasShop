@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="atlas-page py-4">
+  <div class="container">
+    <header class="mb-4">
+      <h1 class="atlas-page-title">Store</h1>
+      {% if search_query %}
+      <p class="text-muted mb-0">Categories matching “{{ search_query }}”</p>
+      {% else %}
+      <p class="text-muted mb-0">Browse by category</p>
+      {% endif %}
+    </header>
+    <div class="row">
+      {% for cat in categories %}
+      <div class="col-md-4 col-sm-6 mb-4">
+        <a href="{% url 'category:detail' cat.slug %}" class="atlas-category-card">
+          {% if cat.cat_image %}
+          <img src="{{ cat.cat_image.url }}" alt="{{ cat.name }}">
+          {% else %}
+          <div class="atlas-category-card-placeholder"><i class="fas fa-tags"></i></div>
+          {% endif %}
+          <div class="atlas-category-card-body">
+            <h2>{{ cat.name }}</h2>
+            {% if cat.description %}<p>{{ cat.description }}</p>{% endif %}
+          </div>
+        </a>
+      </div>
+      {% empty %}
+      <div class="col-12">
+        <p class="text-muted">No categories yet. Add some in the admin.</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
